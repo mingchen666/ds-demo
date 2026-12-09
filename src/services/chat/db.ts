@@ -1,0 +1,78 @@
+import { getStorageBackend } from '../storage/platform.js'
+import type { ContextSummaryRecord, Session, SessionGroup, SessionSummary } from './types.js'
+import type { StoredFile } from './indexedDb.js'
+
+export type { StoredFile } from './indexedDb.js'
+
+const getAdapter = async () =>
+  getStorageBackend() === 'sqlite' ? import('./sqlite.js') : import('./indexedDb.js')
+
+export const loadSessionSummaries = async (): Promise<SessionSummary[]> =>
+  (await getAdapter()).loadSessionSummaries()
+
+export const loadSessionGroups = async (): Promise<SessionGroup[]> =>
+  (await getAdapter()).loadSessionGroups()
+
+export const saveSessionGroup = async (group: SessionGroup): Promise<void> =>
+  (await getAdapter()).saveSessionGroup(group)
+
+export const updateSessionSummary = async (
+  id: string,
+  changes: Pick<SessionSummary, 'pinned' | 'groupId'>
+): Promise<void> => (await getAdapter()).updateSessionSummary(id, changes)
+
+export const deleteSessionGroup = async (groupId: string): Promise<void> =>
+  (await getAdapter()).deleteSessionGroup(groupId)
+
+export const loadSession = async (id: string): Promise<Session | undefined> =>
+  (await getAdapter()).loadSession(id)
+
+export const saveSession = async (session: Session, files: StoredFile[] = []): Promise<void> =>
+  (await getAdapter()).saveSession(session, files)
+
+export const renameSession = async (id: string, title: string): Promise<void> =>
+  (await getAdapter()).renameSession(id, title)
+
+export const deleteSession = async (sessionId: string): Promise<void> =>
+  (await getAdapter()).deleteSession(sessionId)
+
+export const saveFiles = (files: StoredFile[]): Promise<void> =>
+  getAdapter().then((adapter) => adapter.saveFiles(files))
+
+export const loadFile = async (id: string): Promise<Blob | undefined> =>
+  (await getAdapter()).loadFile(id)
+
+export const loadContextSummaries = async (sessionId: string): Promise<ContextSummaryRecord[]> =>
+  (await getAdapter()).loadContextSummaries(sessionId)
+
+export const pruneContextSummaries = async (sessionId: string, keepIds: string[]): Promise<void> =>
+  (await getAdapter()).pruneContextSummaries(sessionId, keepIds)
+
+export const saveContextSummary = async (summary: ContextSummaryRecord): Promise<void> =>
+  (await getAdapter()).saveContextSummary(summary)
+
+export const saveContextSummaryIfCurrent = async (
+  summary: ContextSummaryRecord
+): Promise<boolean> => (await getAdapter()).saveContextSummaryIfCurrent(summary)
+
+export const deleteContextSummaryIfSource = async (id: string, sourceHash: string): Promise<void> =>
+  (await getAdapter()).deleteContextSummaryIfSource(id, sourceHash)
+
+export const clearStaging = async (): Promise<void> => (await getAdapter()).clearStaging()
+
+export const addStagingSession = async (session: Session): Promise<void> =>
+  (await getAdapter()).addStagingSession(session)
+
+export const saveStagingFiles = (files: StoredFile[]): Promise<void> =>
+  getAdapter().then((adapter) => adapter.saveStagingFiles(files))
+
+export const updateStagingFileTypes = async (types: ReadonlyMap<string, string>): Promise<void> =>
+  (await getAdapter()).updateStagingFileTypes(types)
+
+export const commitStaging = async (): Promise<SessionSummary[]> =>
+  (await getAdapter()).commitStaging()
+
+export const reportStorageError = (action: string) => (error: unknown) => {
+  // eslint-disable-next-line no-console
+  console.error(`[storage] ${action} failed`, error)
+}

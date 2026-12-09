@@ -1,0 +1,8 @@
+{
+  "appId": "com.chatdemo.mobile",
+  "appName": "Chat Demo",
+  "webDir": "dist",
+  "server": {
+    "androidScheme": "https"
+  }
+}
