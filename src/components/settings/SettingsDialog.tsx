@@ -18,6 +18,7 @@ import {
   exportHistory,
   importHistory,
 } from '../../services/chat/backup.js'
+import { deliverHistoryArchive } from '../../services/chat/history/exportDelivery.js'
 import { useChatStore } from '../../services/chat/store.js'
 import { useProviders } from '../../services/providers/store.js'
 import { regionCodes, getRegionName, provinces } from '../../services/location.js'
@@ -740,12 +741,7 @@ const ExportHistory = ({ disabled }: { disabled: boolean }) => {
     setStatus(null)
     try {
       const { name, blob } = await exportHistory()
-      const url = URL.createObjectURL(blob)
-      const link = document.createElement('a')
-      link.href = url
-      link.download = name
-      link.click()
-      setTimeout(() => URL.revokeObjectURL(url), 10_000)
+      await deliverHistoryArchive(name, blob)
     } catch (error) {
       setStatus(errorStatus('historyExportFailed', error))
     } finally {
