@@ -78,11 +78,11 @@ jobs:
       - name: Rename APK for download
         run: |
           cp android/app/build/outputs/apk/debug/app-debug.apk \
-            android/app/build/outputs/apk/debug/chat-demo-pro.apk
+            android/app/build/outputs/apk/debug/ds-chat.apk
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: chat-demo-pro-apk
-          path: android/app/build/outputs/apk/debug/chat-demo-pro.apk
+          name: ds-chat-apk
+          path: android/app/build/outputs/apk/debug/ds-chat.apk
           if-no-files-found: error
