@@ -1,7 +1,5 @@
 import { Capacitor } from '@capacitor/core'
 
-const NATIVE_EXPORT_FILE = 'deepseek_history_export.zip'
-
 const blobToBase64 = (blob: Blob): Promise<string> =>
   new Promise((resolve, reject) => {
     const reader = new FileReader()
@@ -21,22 +19,22 @@ const blobToBase64 = (blob: Blob): Promise<string> =>
     reader.readAsDataURL(blob)
   })
 
-const shareHistoryArchive = async (blob: Blob, title: string): Promise<void> => {
+const shareHistoryArchive = async (name: string, blob: Blob): Promise<void> => {
   const [{ Directory, Filesystem }, { Share }] = await Promise.all([
     import('@capacitor/filesystem'),
     import('@capacitor/share'),
   ])
   const { uri } = await Filesystem.writeFile({
-    path: NATIVE_EXPORT_FILE,
+    path: name,
     data: await blobToBase64(blob),
     directory: Directory.Cache,
   })
 
   try {
     await Share.share({
-      title,
+      title: name,
       files: [uri],
-      dialogTitle: title,
+      dialogTitle: name,
     })
   } catch (error) {
     // Android's share plugin rejects when the user dismisses the chooser with Back.
@@ -59,7 +57,7 @@ const downloadInBrowser = (name: string, blob: Blob): void => {
 /** Deliver an exported archive using Android's native share sheet or the browser download flow. */
 export const deliverHistoryArchive = async (name: string, blob: Blob): Promise<void> => {
   if (Capacitor.isNativePlatform() && Capacitor.getPlatform() === 'android') {
-    await shareHistoryArchive(blob, name)
+    await shareHistoryArchive(name, blob)
     return
   }
   downloadInBrowser(name, blob)

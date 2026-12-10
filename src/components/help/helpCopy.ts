@@ -203,7 +203,7 @@ const zh: HelpCopy = {
       },
       {
         title: '下载 ZIP 文件',
-        body: '完成后，网页版会在「数据管理」里给出下载入口；App 一般在站内通知或「数据管理」里给出入口，部分账号也会收到邮件。下载得到的文件名为 deepseek_data-日期.zip。',
+        body: '完成后，网页版会在「数据管理」里给出下载入口；App 一般在站内通知或「数据管理」里给出入口，部分账号也会收到邮件。下载得到的文件名为 deepseek_data-日期_时间.zip。',
         note: '下载链接通常有时效；过期了重新导出一次即可。',
         image: { id: 'export-download', label: '「导出所有历史对话」旁的下载按钮' },
       },
@@ -227,7 +227,7 @@ const zh: HelpCopy = {
     title: '把 ZIP 导入本站，旧对话就回来了',
     lead: '整个过程都在浏览器本地完成。导入会替换当前浏览器里的全部对话和附件，所以已有内容要先备份。',
     time: '约 1 分钟',
-    requires: '上一步导出的 deepseek_data-日期.zip',
+    requires: '上一步导出的 deepseek_data-日期_时间.zip',
     steps: [
       {
         title: '打开「设置 → 数据管理」',
@@ -534,13 +534,13 @@ const en: HelpCopy = {
       },
       {
         title: 'Download the ZIP',
-        body: 'When it is ready, the website shows a download link in Data management; the app usually shows the entry in its notifications or Data management, and some accounts also get an email. The file is named deepseek_data-date.zip.',
+        body: 'When it is ready, the website shows a download link in Data management; the app usually shows the entry in its notifications or Data management, and some accounts also get an email. The file is named deepseek_data-date_time.zip.',
         note: 'Download links usually expire. If yours expired, export again.',
         image: { id: 'export-download', label: 'Download button next to “Export all chats”' },
       },
       {
         title: 'Keep the ZIP as-is',
-        body: 'Do not unzip or rename it. In the next step, import this deepseek_data-date.zip directly.',
+        body: 'Do not unzip or rename it. In the next step, import this deepseek_data-date_time.zip directly.',
       },
     ],
     afterTitle: 'What is inside the export?',
@@ -559,7 +559,7 @@ const en: HelpCopy = {
     title: 'Import the ZIP and get your chats back',
     lead: 'Everything happens locally in your browser. Importing replaces all conversations and attachments in this browser, so back up anything important first.',
     time: 'About 1 minute',
-    requires: 'The deepseek_data-date.zip from the previous step',
+    requires: 'The deepseek_data-date_time.zip from the previous step',
     steps: [
       {
         title: 'Open Settings → Data',
