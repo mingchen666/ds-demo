@@ -75,9 +75,14 @@ jobs:
         working-directory: android
         run: ./gradlew assembleDebug
 
-      - name: Upload debug APK
+      - name: Rename APK for download
+        run: |
+          cp android/app/build/outputs/apk/debug/app-debug.apk \
+            android/app/build/outputs/apk/debug/chat-demo-pro.apk
+
+      - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: chat-demo-debug-apk
-          path: android/app/build/outputs/apk/debug/app-debug.apk
+          name: chat-demo-pro-apk
+          path: android/app/build/outputs/apk/debug/chat-demo-pro.apk
           if-no-files-found: error
