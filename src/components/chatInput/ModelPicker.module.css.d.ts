@@ -1,0 +1,21 @@
+declare const styles: {
+  readonly trigger: string;
+  readonly triggerOpen: string;
+  readonly popup: string;
+  readonly search: string;
+  readonly list: string;
+  readonly groupTitle: string;
+  readonly option: string;
+  readonly optionSelected: string;
+  readonly modelText: string;
+  readonly modelName: string;
+  readonly modelId: string;
+  readonly pending: string;
+  readonly context: string;
+  readonly check: string;
+  readonly empty: string;
+  readonly emptyTitle: string;
+  readonly manage: string;
+  readonly retry: string;
+};
+export = styles;

@@ -1,0 +1,253 @@
+.dialog {
+  width: 460px;
+  max-height: calc(100dvh - 32px);
+}
+
+.main {
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.field {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+
+.legend {
+  color: var(--dsw-alias-label-secondary);
+  font-size: 13px;
+}
+
+.trigger,
+.modelRow {
+  display: grid;
+  align-items: center;
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  border-radius: 8px;
+  color: var(--dsw-alias-label-primary);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.trigger {
+  grid-template-columns: 18px minmax(0, 1fr) 14px;
+  gap: 8px;
+  min-height: 42px;
+  padding: 7px 12px;
+  border: 1px solid var(--dsw-alias-border-l2);
+  background: var(--dsw-specific-input-major);
+}
+
+.trigger .modelName {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.trigger > svg:last-child {
+  width: 14px;
+  height: 14px;
+  color: var(--dsw-alias-label-tertiary);
+}
+
+.trigger[aria-expanded='true'] > svg:last-child {
+  transform: rotate(180deg);
+}
+
+.trigger:disabled {
+  opacity: 0.64;
+  cursor: default;
+}
+
+.popup {
+  position: fixed;
+  z-index: 1;
+  box-sizing: border-box;
+  max-width: calc(100vw - 16px);
+  padding: 4px;
+  overflow: auto;
+  overscroll-behavior: contain;
+  border: 1px solid var(--dsw-alias-border-l2);
+  border-radius: 12px;
+  background: var(--dsw-specific-menu);
+  box-shadow: 0 8px 24px rgb(0 0 0 / 16%);
+}
+
+.searchBar {
+  position: sticky;
+  top: -4px;
+  z-index: 1;
+  padding: 4px;
+  background: var(--dsw-specific-menu);
+}
+
+.search {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 40px;
+  padding: 0 10px;
+  border: 1px solid var(--dsw-alias-border-l2);
+  border-radius: 8px;
+  color: var(--dsw-alias-label-primary);
+  background: var(--dsw-specific-input-major);
+  font: inherit;
+}
+
+.modelList {
+  display: grid;
+  gap: 2px;
+}
+
+.modelRow {
+  grid-template-columns: minmax(0, 1fr) 16px;
+  gap: 8px;
+  min-height: 44px;
+  padding: 6px 10px;
+  border: 0;
+  background: transparent;
+  scroll-margin-top: 58px;
+}
+
+.modelRow:hover {
+  background: var(--dsw-alias-interactive-bg-hover);
+}
+
+.modelRow[aria-selected='true'] {
+  background: var(--dsw-alias-button-ghost-active-fill);
+}
+
+.trigger:focus-visible,
+.modelRow:focus-visible,
+.search:focus-visible,
+.details summary:focus-visible {
+  outline: 2px solid var(--dsw-alias-brand-text);
+  outline-offset: -2px;
+}
+
+.providerIcon {
+  width: 18px;
+  height: 18px;
+}
+
+.modelText {
+  display: grid;
+  overflow-wrap: anywhere;
+}
+
+.modelName {
+  color: var(--dsw-alias-label-primary);
+  font-weight: 500;
+  line-height: 20px;
+}
+
+.modelId {
+  color: var(--dsw-alias-label-tertiary);
+  font-size: 12px;
+  line-height: 17px;
+}
+
+.check {
+  display: grid;
+  place-items: center;
+  color: var(--dsw-alias-brand-text);
+}
+
+.empty {
+  margin: 0;
+  padding: 14px 10px;
+  color: var(--dsw-alias-label-tertiary);
+}
+
+.hint {
+  color: var(--dsw-alias-label-tertiary);
+  font-size: 13px;
+}
+
+.main > .hint {
+  margin: 8px 0 0;
+}
+
+.result p {
+  margin: 0;
+}
+
+.result,
+.main > div > .status {
+  margin-top: 16px;
+}
+
+.result {
+  display: grid;
+  gap: 6px;
+  border-top: 1px solid var(--dsw-alias-border-l2);
+  padding-top: 12px;
+}
+
+.status {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.status svg {
+  color: var(--dsw-alias-brand-text);
+  flex-shrink: 0;
+}
+
+.failure {
+  color: var(--dsw-alias-state-error-primary);
+}
+
+.details summary {
+  width: fit-content;
+  color: var(--dsw-alias-brand-text);
+  cursor: pointer;
+}
+
+.details pre,
+.preview {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.details pre {
+  margin: 4px 0 0;
+  font-size: 12px;
+}
+
+.actions {
+  display: flex;
+  gap: 8px;
+}
+
+@media (max-width: 767px) {
+  .trigger,
+  .search,
+  .actions button {
+    min-height: 44px;
+  }
+
+  .search {
+    font-size: 16px;
+  }
+
+  .details summary {
+    box-sizing: border-box;
+    min-height: 44px;
+    padding-block: 10px;
+  }
+
+  .actions {
+    width: 100%;
+  }
+
+  .actions button {
+    flex: 1 1 0;
+  }
+}
