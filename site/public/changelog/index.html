@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#ffffff" />
+    <meta name="description" content="查看 DS Chat Android 当前发布版本。" />
+    <link rel="icon" type="image/png" href="/images/ds-chat-icon.png" />
+    <link rel="stylesheet" href="/styles.css" />
+    <title>版本更新 | DS Chat</title>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">跳转到正文</a>
+    <header class="site-header"><div class="header-inner page-width"><a class="brand" href="/" aria-label="DS Chat 首页"><img src="/images/ds-chat-icon.png" alt="" width="38" height="38" /><span>DS Chat</span></a><nav class="desktop-nav" aria-label="主导航"><a href="/#features">功能</a><a href="/docs/">使用文档</a><a href="/changelog/" aria-current="page">版本更新</a></nav><a class="button button-small button-primary header-action" href="/download/">下载与安装</a><details class="mobile-menu"><summary aria-label="打开网站导航"><span class="menu-lines" aria-hidden="true"></span></summary><nav aria-label="移动端导航"><a href="/#features">功能</a><a href="/docs/">使用文档</a><a href="/download/">下载与安装</a></nav></details></div></header>
+    <main id="main" class="page-width document-page changelog-page">
+      <p class="eyebrow">DS Chat for Android</p>
+      <h1>版本更新</h1>
+      <article class="release-entry">
+        <div class="release-heading"><h2>v<span id="version-name">1.1.0</span></h2><span>当前版本</span></div>
+        <ul id="release-notes">
+          <li>增加阿里云百炼、智谱 AI、月之暗面和硅基流动等模型服务配置。</li>
+          <li>增加应用完整备份与恢复，可迁移会话、模型和应用设置。</li>
+          <li>优化 Android 手机上和平板上的对话与设置布局。</li>
+          <li>支持在应用内手动检查 Android 更新。</li>
+        </ul>
+        <a class="text-link" href="/download/">查看安装方式 <span aria-hidden="true">→</span></a>
+      </article>
+    </main>
+    <footer class="site-footer"><div class="footer-inner page-width"><a class="brand footer-brand" href="/" aria-label="DS Chat 首页"><img src="/images/ds-chat-icon.png" alt="" width="32" height="32" /><span>DS Chat</span></a><p>DS Chat 是独立第三方客户端。模型服务由相应服务商提供。</p><nav aria-label="页脚导航"><a href="/download/">Android 安装</a><a href="/docs/">使用文档</a></nav></div></footer>
+    <script type="module">
+      try {
+        const response = await fetch('/update.json', { cache: 'no-cache' })
+        const release = await response.json()
+        if (!response.ok || typeof release.versionName !== 'string') throw new Error('Invalid release.')
+        document.querySelector('#version-name').textContent = release.versionName
+        const notes = document.querySelector('#release-notes')
+        if (Array.isArray(release.changelog)) {
+          notes.replaceChildren(...release.changelog.map((entry) => {
+            const item = document.createElement('li')
+            item.textContent = entry
+            return item
+          }))
+          notes.hidden = release.changelog.length === 0
+        }
+      } catch {
+        // Keep the verified current version in the page when the manifest is unavailable.
+      }
+    </script>
+  </body>
+</html>

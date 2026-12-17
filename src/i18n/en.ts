@@ -2,6 +2,7 @@ import type { zh } from './zh.js'
 
 export const en = {
   welcomeMessageChat250808: 'How can I help you?',
+  welcomeMobileBrandMessage: 'I’m DeepSeek. Nice to meet you!',
   contentCaveat: 'AI-generated, for reference only',
   expandSiderbarButton: 'Open sidebar',
   collapseSiderbarButton: 'Close sidebar',
@@ -173,11 +174,22 @@ export const en = {
   settingDialogAsideSearchOptionLabel: 'Search providers',
   settingDialogAsideAboutOptionLabel: 'About',
   aboutVersion: 'Version {version}',
+  aboutUpdatesTitle: 'App updates',
+  aboutCurrentVersion: 'Current version v{version} · version code {versionCode}',
+  aboutCheckUpdate: 'Check for updates',
+  aboutUpdateChecking: 'Checking',
+  aboutAlreadyUpToDate: 'You are using the latest version.',
+  aboutUpdateCheckFailed: 'Could not check for updates. Check your connection and try again.',
+  aboutUpdateAvailable: 'Version {version} is available.',
+  aboutDownloadUpdate: 'Open Quark download',
+  aboutUpdateLater: 'Not now',
+  aboutExtractionCode: 'Quark extraction code: {code}',
+  aboutUpdateDownloadUnavailable: 'The download link for this version is not available yet.',
   aboutTagline: 'Multi-provider · Multi-model · Local first',
   aboutProjectDescription:
     'Built on DeepSeek’s open-source Chat Demo and maintained by mingchen; not an official DeepSeek product.',
   aboutDataSummary:
-    'Conversations, attachments, memories, and API keys stay in this browser; messages, attachments, voice, and searches go to the services you use.',
+    'Conversations, attachments, memories, and API keys stay on this device or in your browser; messages, attachments, voice, and searches go to the services you use.',
   aboutContactTitle: 'Contact the author',
   aboutContactDescription: 'For questions or feedback, reach the author on Xiaohongshu.',
   aboutXiaohongshuLink: 'Xiaohongshu',

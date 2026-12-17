@@ -1,6 +1,8 @@
-import { useEffect } from 'react'
+import { useEffect, useRef, useState } from 'react'
+import { Capacitor } from '@capacitor/core'
 import { useTranslate } from '../i18n/index.js'
 import { useSettings } from '../services/settings.js'
+import { checkForUpdate, type AppUpdateManifest } from '../services/appUpdate.js'
 import { useIsMobile, useMobileViewport, usePreventPageScroll } from './viewport.js'
 import {
   bindChatPersistence,
@@ -15,8 +17,9 @@ import { closeSearchPanel } from '../components/search/searchPanelState.js'
 import { SessionView } from '../components/session/SessionView.js'
 import { MobileHeader } from '../components/session/MobileHeader.js'
 import { Welcome } from '../components/session/Welcome.js'
-import { ensureApiKey } from '../components/settings/settingsDialogState.js'
+import { ensureApiKey, useSettingsDialog } from '../components/settings/settingsDialogState.js'
 import { SettingsDialog } from '../components/settings/SettingsDialog.js'
+import { UpdatePromptDialog } from '../components/settings/UpdatePromptDialog.js'
 import { HelpCenter } from '../components/help/HelpCenter.js'
 import { Toast } from '../components/base/Toast.js'
 import { showToast } from '../components/base/toastState.js'
@@ -30,6 +33,8 @@ import { MobileSider, Sider } from '../components/sider/Sider.js'
 import styles from './App.module.css'
 
 const API_KEY_PROMPTED_KEY = 'chat-demo:api-key-prompted-this-tab'
+
+const DISMISSED_UPDATE_VERSION_KEY = 'ds-chat-dismissed-update-version-code'
 
 export const App = () => {
   const t = useTranslate()
@@ -54,6 +59,9 @@ export const App = () => {
     state.activeId === null ? false : Object.hasOwn(state.streaming, state.activeId)
   )
   const activeId = useChatStore((state) => state.activeId)
+  const settingsDialogOpen = useSettingsDialog((state) => state.open)
+  const [availableUpdate, setAvailableUpdate] = useState<AppUpdateManifest | null>(null)
+  const updateCheckStarted = useRef(false)
 
   usePreventPageScroll(isMobile)
 
@@ -87,9 +95,58 @@ export const App = () => {
   // 移动端选中会话、切换布局后收起抽屉
   useEffect(closeMobileSider, [activeId, isMobile])
 
+  const dismissUpdate = () => {
+    if (availableUpdate) {
+      try {
+        localStorage.setItem(DISMISSED_UPDATE_VERSION_KEY, String(availableUpdate.versionCode))
+      } catch {
+        // The prompt closes for this app session even when storage is unavailable.
+      }
+    }
+    setAvailableUpdate(null)
+  }
+
   useEffect(() => {
     void initChat()
   }, [])
+
+  useEffect(() => {
+    if (
+      !ready ||
+      updateCheckStarted.current ||
+      !__UPDATE_JSON_URL__ ||
+      !Capacitor.isNativePlatform() ||
+      Capacitor.getPlatform() !== 'android'
+    ) {
+      return
+    }
+
+    updateCheckStarted.current = true
+    let active = true
+    void checkForUpdate()
+      .then((manifest) => {
+        if (!active || !manifest) {
+          return
+        }
+
+        try {
+          if (localStorage.getItem(DISMISSED_UPDATE_VERSION_KEY) === String(manifest.versionCode)) {
+            return
+          }
+        } catch {
+          // The prompt can still be dismissed for this app session when storage is unavailable.
+        }
+
+        setAvailableUpdate(manifest)
+      })
+      .catch(() => {
+        // Automatic checks stay quiet when the network or update metadata is unavailable.
+      })
+
+    return () => {
+      active = false
+    }
+  }, [ready])
 
   return (
     <>
@@ -151,6 +208,9 @@ export const App = () => {
         <SearchPanel />
       </div>
       <SettingsDialog />
+      {availableUpdate && !settingsDialogOpen ? (
+        <UpdatePromptDialog manifest={availableUpdate} onDismiss={dismissUpdate} />
+      ) : null}
       <HelpCenter />
       <Toast />
     </>

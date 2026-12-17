@@ -11,6 +11,15 @@ const root = path.dirname(fileURLToPath(import.meta.url))
 const { version } = JSON.parse(
   readFileSync(new URL('./package.json', import.meta.url), 'utf8')
 ) as { version: string }
+const { appId } = JSON.parse(
+  readFileSync(new URL('./capacitor.config.json', import.meta.url), 'utf8')
+) as { appId: string }
+const androidBuild = readFileSync(new URL('./android/app/build.gradle', import.meta.url), 'utf8')
+const androidVersionCode = androidBuild.match(/^\s*versionCode\s+(\d+)/m)?.[1]
+
+if (!androidVersionCode) {
+  throw new Error('Android versionCode could not be read from android/app/build.gradle.')
+}
 
 const cssLoader = {
   loader: 'builtin:lightningcss-loader',
@@ -22,6 +31,8 @@ type ConfigOptions = {
   apiOrigin?: string
   /** Android APK 使用的远程 Pages 搜索代理地址；H5 仍使用同源路径。 */
   searchProxyOrigin?: string
+  /** Optional HTTPS URL for Android app update metadata. */
+  updateJsonUrl?: string
   /** 开发服务器配置，支持本地接口代理 */
   devServer?: Configuration['devServer']
 }
@@ -30,6 +41,7 @@ type ConfigOptions = {
 export const createConfig = ({
   apiOrigin = 'https://api.deepseek.com',
   searchProxyOrigin = process.env.SEARCH_PROXY_ORIGIN ?? '',
+  updateJsonUrl = process.env.UPDATE_JSON_URL ?? '',
   devServer,
 }: ConfigOptions = {}): Configuration => ({
   mode: dev ? 'development' : 'production',
@@ -95,6 +107,9 @@ export const createConfig = ({
     new rspack.DefinePlugin({
       __API_ORIGIN__: JSON.stringify(apiOrigin),
       __SEARCH_PROXY_ORIGIN__: JSON.stringify(searchProxyOrigin),
+      __ANDROID_APP_ID__: JSON.stringify(appId),
+      __ANDROID_VERSION_CODE__: JSON.stringify(Number(androidVersionCode)),
+      __UPDATE_JSON_URL__: JSON.stringify(updateJsonUrl),
     }),
     new rspack.CopyRspackPlugin({
       patterns: [

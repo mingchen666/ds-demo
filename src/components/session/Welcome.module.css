@@ -35,6 +35,10 @@
   color: var(--dsw-alias-label-primary);
 }
 
+.mobileGreeting {
+  display: none;
+}
+
 .quickActions {
   display: flex;
   align-items: center;
@@ -142,6 +146,31 @@
 
   .greeting {
     flex-shrink: 0;
+  }
+
+  .mobileGreeting {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: clamp(8px, 2.5vw, 12px);
+    width: 100%;
+    color: var(--dsw-alias-label-primary);
+    font-family: var(--dsw-font-family);
+    font-size: clamp(15px, 4.6vw, 20px);
+    font-weight: 400;
+    line-height: 1.4;
+    text-align: left;
+  }
+
+  .mobileGreeting svg {
+    flex-shrink: 0;
+    width: clamp(36px, 10vw, 44px);
+    height: clamp(36px, 10vw, 44px);
+  }
+
+  .mobileGreeting span {
+    min-width: 0;
+    text-wrap: balance;
   }
 
   .quickActions {

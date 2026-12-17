@@ -43,6 +43,7 @@ jobs:
       - name: Build web assets
         env:
           SEARCH_PROXY_ORIGIN: ${{ vars.SEARCH_PROXY_ORIGIN }}
+          UPDATE_JSON_URL: https://ds-chat.examind.top/update.json
         run: pnpm build
 
       - name: Generate Android project when not committed yet

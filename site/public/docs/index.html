@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#ffffff" />
+    <meta name="description" content="从安装 DS Chat、配置服务商到迁移与备份本地资料。" />
+    <link rel="icon" type="image/png" href="/images/ds-chat-icon.png" />
+    <link rel="stylesheet" href="/styles.css" />
+    <link rel="stylesheet" href="/docs.css" />
+    <title>使用文档 | DS Chat</title>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">跳转到正文</a>
+    <header class="site-header"><div class="header-inner page-width"><a class="brand" href="/" aria-label="DS Chat 首页"><img src="/images/ds-chat-icon.png" alt="" width="38" height="38" /><span>DS Chat</span></a><nav class="desktop-nav" aria-label="主导航"><a href="/#features">功能</a><a href="/docs/" aria-current="page">使用文档</a><a href="/changelog/">版本更新</a></nav><a class="button button-small button-primary header-action" href="/download/">下载与安装</a><details class="mobile-menu"><summary aria-label="打开网站导航"><span class="menu-lines" aria-hidden="true"></span></summary><nav aria-label="移动端导航"><a href="/#features">功能</a><a href="/docs/" aria-current="page">使用文档</a><a href="/changelog/">版本更新</a><a href="/download/">下载与安装</a></nav></details></div></header>
+    <main id="main">
+      <section class="docs-hero"><div class="page-width"><div class="docs-hero-copy"><p class="eyebrow">帮助与使用说明</p><h1>使用文档</h1><p>安装 Android 应用、配置模型服务，或查找对话、附件、备份和更新的操作方法。</p></div></div></section>
+      <div class="docs-layout page-width">
+      <aside class="docs-toc">
+        <p class="docs-toc-title">本页目录</p>
+        <nav class="docs-sidebar" aria-label="文档章节">
+          <div class="docs-sidebar-group"><span>开始使用</span><a href="#quick-start">快速开始</a><a href="#installation">安装与更新</a><a href="#providers">模型服务商</a></div>
+          <div class="docs-sidebar-group"><span>对话功能</span><a href="#conversations">对话与附件</a><a href="#search">搜索与网页阅读</a></div>
+          <div class="docs-sidebar-group"><span>资料管理</span><a href="#migration">导入历史</a><a href="#backup">备份与恢复</a><a href="#data-and-costs">本地数据与费用</a></div>
+          <div class="docs-sidebar-group"><span>需要帮助</span><a href="#faq">常见问题</a><a href="#troubleshooting">故障排查</a></div>
+        </nav>
+        <details class="docs-mobile-toc">
+          <summary><span id="docs-current-section">章节目录</span></summary>
+          <nav class="docs-mobile-nav" aria-label="文档章节">
+            <div class="docs-mobile-group"><span>开始使用</span><a href="#quick-start">快速开始</a><a href="#installation">安装与更新</a><a href="#providers">模型服务商</a></div>
+            <div class="docs-mobile-group"><span>对话功能</span><a href="#conversations">对话与附件</a><a href="#search">搜索与网页阅读</a></div>
+            <div class="docs-mobile-group"><span>资料管理</span><a href="#migration">导入历史</a><a href="#backup">备份与恢复</a><a href="#data-and-costs">本地数据与费用</a></div>
+            <div class="docs-mobile-group"><span>需要帮助</span><a href="#faq">常见问题</a><a href="#troubleshooting">故障排查</a></div>
+          </nav>
+        </details>
+      </aside>
+      <article class="doc-content">
+        <section id="quick-start">
+          <h2>快速开始</h2>
+          <p>DS Chat 是面向 Android 的独立第三方聊天客户端。使用模型服务需要你自行准备对应服务商的 API Key。</p>
+          <ol>
+            <li>从<a href="/download/">下载与安装页面</a>获取当前 APK。</li>
+            <li>打开「设置 → 模型服务商」，启用服务商并填入 API Key。</li>
+            <li>选择一个模型并测试连接，再回到新对话发送问题。</li>
+          </ol>
+          <p>DeepSeek、阿里云百炼、智谱 AI、月之暗面和硅基流动有内置配置，也可以添加兼容服务商。</p>
+        </section>
+        <section id="installation">
+          <h2>Android 安装与更新</h2>
+          <p>打开<a href="/download/">下载与安装页面</a>查看当前应用版本。APK 分享链接和提取码尚未提供，正式发布后会在该页面展示。</p>
+          <p>打开 Android 应用的「设置 → 关于」，点击「检查更新」即可查看是否有新版本。每个版本的更新内容会随版本号单独列出。</p>
+          <ol>
+            <li>在 Android 设备打开实际发布的 APK 分享地址并下载文件。</li>
+            <li>在下载记录或文件管理器中打开 APK。</li>
+            <li>若 Android 提示需要安装授权，为发起安装的浏览器或文件管理器开启授权，然后返回继续。</li>
+          </ol>
+          <p class="doc-callout">覆盖更新需要安装签名兼容的新 APK。提示签名不匹配时，先核对安装包来源与版本。</p>
+        </section>
+        <section id="providers">
+          <h2>配置模型服务商</h2>
+          <p>网页聊天会员与开放平台 API 用量分别管理。请在服务商平台创建 API Key，然后在 DS Chat 的「设置 → 模型服务商」启用该服务商并粘贴 Key。</p>
+          <ol>
+            <li>为服务商 API 账户创建 Key。</li>
+            <li>启用服务商并填写 API Key。</li>
+            <li>选择内置模型，或按服务端信息添加兼容模型。</li>
+            <li>使用连接测试确认 Key 与模型可用。</li>
+          </ol>
+          <img src="/images/key-platform.png" alt="DeepSeek 开放平台的 API Keys 导航位置" width="508" height="411" loading="lazy" />
+          <p>API Key 保存在当前设备的应用设置中。模型能力、额度和计费以各服务商公开信息为准。</p>
+        </section>
+        <section id="conversations">
+          <h2>管理对话与附件</h2>
+          <p>侧边栏列出本地会话。你可以创建、重命名、固定或删除会话。编辑提问或重新生成回答会形成消息分支，可切换查看同一段对话中的其他问法或回答。</p>
+          <p>可上传、粘贴或拖放附件。附件支持范围取决于应用校验和所选模型服务。发送消息后，附件内容会按服务商接口要求提交给所选服务。</p>
+          <p>回答可显示 Markdown、代码高亮、数学公式和 Mermaid 图表。语音输入与朗读也会把相应内容发送给已配置服务。</p>
+        </section>
+        <section id="search">
+          <h2>联网搜索与网页阅读</h2>
+          <p>开启联网能力后，模型可按需搜索网页或读取链接。回答中的来源卡片可以打开相应网页，核对原文、日期与上下文。</p>
+          <ul>
+            <li>检查联网搜索开关是否开启。</li>
+            <li>检查所选模型是否支持当前联网工具。</li>
+            <li>如果配置了搜索 Key，检查 Key 和服务商用量。</li>
+            <li>部分网站会限制自动抓取，设备和服务区域也可能影响访问。</li>
+          </ul>
+          <p>不同搜索服务的免费额度、费用与访问限制各自独立。</p>
+        </section>
+        <section id="migration">
+          <h2>导入历史对话</h2>
+          <p>在 DeepSeek 网页版或应用的数据管理中发起历史导出，下载服务生成的 ZIP 文件。操作界面可能会调整，请以当时的官方界面为准。</p>
+          <ol>
+            <li>先导出 DS Chat 当前历史作为备份。</li>
+            <li>打开「设置 → 数据管理 → 导入历史对话」。</li>
+            <li>选择 DeepSeek 导出的 ZIP 并查看提示。</li>
+            <li>确认后等待校验与导入完成。</li>
+          </ol>
+          <img src="/images/import-settings.png" alt="DS Chat 数据管理中的导入历史对话入口" width="1170" height="2532" loading="lazy" />
+          <p class="doc-callout">导入会替换当前设备上的全部本地对话和附件，不会与现有对话合并。校验失败时，原对话会保留。</p>
+        </section>
+        <section id="backup">
+          <h2>备份与恢复</h2>
+          <h3>导出历史对话</h3>
+          <p>历史 ZIP 包含会话和可用的图片原件。其他附件仅保留文件信息。该文件不包含 API Key、应用设置或全局记忆。</p>
+          <h3>创建本应用完整备份</h3>
+          <p>在「设置 → 数据管理 → 本应用完整备份」中，可选择是否包含本机附件原件。凭据选项默认关闭。备份包括会话、分组、服务商、模型、记忆和应用设置。</p>
+          <p>自定义服务商地址在恢复后需要重新配置。未发送草稿不会包含在应用备份中。恢复应用备份会覆盖当前设备的会话、附件、模型、记忆和设置。</p>
+          <h3>在 Android 和 H5 之间迁移</h3>
+          <p>Android APK 和普通浏览器 H5 使用各自的本地数据库，更换设备或运行环境时需导出文件，并在目标环境中使用相应恢复入口。</p>
+        </section>
+        <section id="data-and-costs">
+          <h2>本地数据与 API 费用</h2>
+          <p>Android APK 将服务商、模型、会话、附件原件和全局记忆保存在设备数据库中。应用设置保存在本机。普通浏览器 H5 使用独立的 IndexedDB 和本地设置存储。</p>
+          <p>清除应用数据、卸载应用或清除浏览器站点数据可能导致本地资料无法恢复。发送对话、附件或语音请求时，相应内容会提交给你配置的服务。联网搜索时还会访问搜索服务或目标网页。</p>
+          <p>调用费用由模型、输入输出用量以及搜索等服务决定。请在服务商账户查看实时价格、额度和用量记录。</p>
+        </section>
+        <section id="faq">
+          <h2>常见问题</h2>
+          <h3>网页聊天会员可以直接使用吗？</h3>
+          <p>DS Chat 使用开放平台 API。网页或移动端聊天会员与 API 账户分开管理，请在服务商平台创建 API Key。</p>
+          <h3>从 H5 换到 Android 后，数据会自动出现吗？</h3>
+          <p>不会。浏览器和 APK 使用独立的本地数据库，请使用历史导出或本应用完整备份转移资料。</p>
+          <h3>完整备份会包含 API Key 吗？</h3>
+          <p>凭据选项默认关闭。创建备份时可主动选择包含 Key。含 Key 的备份应按敏感文件保管。</p>
+        </section>
+        <section id="troubleshooting">
+          <h2>故障排查</h2>
+          <h3>API 连接失败</h3>
+          <p>检查服务商、API Key 和模型名称是否对应，确认账户额度与模型权限。自定义服务商还需核对 API 地址和兼容接口设置。</p>
+          <h3>搜索或网页阅读失败</h3>
+          <p>检查联网开关、搜索配置、Key 额度和设备网络。目标网站可能限制自动访问。</p>
+          <h3>附件无法上传</h3>
+          <p>确认文件格式与大小符合应用校验，并检查所选模型服务支持此类附件。</p>
+          <h3>APK 无法覆盖更新</h3>
+          <p>签名不匹配时先核实 APK 来源与版本。覆盖安装要求签名兼容。</p>
+          <h3>历史导入失败</h3>
+          <p>DeepSeek 导出的 ZIP 与本应用完整备份 ZIP 使用不同入口。损坏或下载不完整的归档会被拒绝，失败时原有历史会保留。</p>
+        </section>
+        <a class="docs-back" href="/">返回 DS Chat 首页 →</a>
+      </article>
+      </div>
+    </main>
+    <footer class="site-footer"><div class="footer-inner page-width"><a class="brand footer-brand" href="/" aria-label="DS Chat 首页"><img src="/images/ds-chat-icon.png" alt="" width="32" height="32" /><span>DS Chat</span></a><p>DS Chat 是独立第三方客户端。模型服务由相应服务商提供。</p><nav aria-label="页脚导航"><a href="/download/">下载与安装</a><a href="/changelog/">版本更新</a></nav></div></footer>
+    <script type="module">
+      const sections = [...document.querySelectorAll('.doc-content section[id]')]
+      const navigationLinks = [...document.querySelectorAll('.docs-sidebar a, .docs-mobile-nav a')]
+      const currentLabel = document.querySelector('#docs-current-section')
+      const mobileNavigation = document.querySelector('.docs-mobile-toc')
+      let scheduled = false
+
+      const updateCurrentSection = () => {
+        scheduled = false
+        const section = sections.filter((item) => item.getBoundingClientRect().top <= 150).at(-1) ?? sections[0]
+        if (!section) return
+
+        navigationLinks.forEach((link) => {
+          if (link.hash === '#' + section.id) {
+            link.setAttribute('aria-current', 'location')
+          } else {
+            link.removeAttribute('aria-current')
+          }
+        })
+        currentLabel.textContent = section.querySelector('h2')?.textContent ?? '章节目录'
+      }
+
+      const scheduleCurrentSectionUpdate = () => {
+        if (scheduled) return
+        scheduled = true
+        requestAnimationFrame(updateCurrentSection)
+      }
+
+      window.addEventListener('scroll', scheduleCurrentSectionUpdate, { passive: true })
+      window.addEventListener('resize', scheduleCurrentSectionUpdate, { passive: true })
+      window.addEventListener('hashchange', scheduleCurrentSectionUpdate)
+      navigationLinks.forEach((link) => link.addEventListener('click', () => {
+        mobileNavigation.open = false
+      }))
+      updateCurrentSection()
+    </script>
+  </body>
+</html>

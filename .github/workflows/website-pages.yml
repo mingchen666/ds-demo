@@ -1,0 +1,38 @@
+name: Deploy DS Chat website
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: website-pages-production
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      deployments: write
+    steps:
+      - name: Check out website source
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js for static checks
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Check static HTML, links and release metadata
+        run: node site/scripts/check-responsive.mjs
+
+      - name: Deploy static HTML to Cloudflare Pages
+        uses: cloudflare/wrangler-action@v4
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: pages deploy site/public --project-name=${{ vars.CLOUDFLARE_PAGES_PROJECT }} --branch=main
+          gitHubToken: ${{ secrets.GITHUB_TOKEN }}

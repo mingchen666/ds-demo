@@ -42,6 +42,15 @@ declare const __API_ORIGIN__: string
 /** Optional remote Pages proxy origin used by the packaged Android app. */
 declare const __SEARCH_PROXY_ORIGIN__: string
 
+/** Capacitor application ID used to verify remote update metadata. */
+declare const __ANDROID_APP_ID__: string
+
+/** Android versionCode used to compare remote update metadata. */
+declare const __ANDROID_VERSION_CODE__: number
+
+/** Optional HTTPS URL containing the remote Android update metadata. */
+declare const __UPDATE_JSON_URL__: string
+
 /** Prism 语言包通过副作用注册到全局 Prism */
 declare module 'prismjs/components/*' {}
 

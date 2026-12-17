@@ -1,0 +1,4 @@
+/update.json
+  Access-Control-Allow-Origin: *
+  Cache-Control: no-cache
+  X-Content-Type-Options: nosniff

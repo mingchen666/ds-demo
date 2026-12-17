@@ -4,9 +4,11 @@ Android 包使用 Capacitor WebView 加载 `dist`。聊天、Provider/模型档�
 
 ## GitHub Actions 构建
 
-Android APK 工作流会在手动运行或相关文件更新时构建调试版 APK，并将 APK 上传为 Actions artifact。如果仓库还没有 `android/` 工程，工作流会使用锁定的 Capacitor 版本生成工程再构建。
+Android APK 工作流仅在 GitHub Actions 中手动运行时构建调试版 APK，并将 APK 上传为 Actions artifact。如果仓库还没有 `android/` 工程，工作流会使用锁定的 Capacitor 版本生成工程再构建。
 
-在 GitHub 仓库 Variables 中设置 `SEARCH_PROXY_ORIGIN`，值为 Cloudflare Pages 站点 origin，例如 `https://project.pages.dev`。在 Pages 项目的 Worker Variables 中设置 `CAPACITOR_ALLOWED_ORIGINS` 为 `https://localhost`。该 origin 与 `capacitor.config.json` 中的 Android HTTPS scheme 对应。代理只接受配置的应用来源。
+在 GitHub 仓库 Variables 中设置 `SEARCH_PROXY_ORIGIN`，值为 Cloudflare Pages 站点 origin。在 Pages 项目的 Worker Variables 中设置 `CAPACITOR_ALLOWED_ORIGINS` 为 `https://localhost`。该 origin 与 `capacitor.config.json` 中的 Android HTTPS scheme 对应。代理只接受配置的应用来源。
+
+Android APK 工作流会将官网更新清单地址 `https://ds-chat.examind.top/update.json` 编译进应用。清单的版本代码高于已安装版本时，应用启动后会提示可用更新，用户可以暂不更新或前往夸克下载。手动本机构建时，在运行 `pnpm build` 前将 `UPDATE_JSON_URL` 环境变量设置为同一完整 HTTPS 地址。
 
 Actions 产物为调试 APK。可在 Actions 对应运行记录的 Artifacts 中下载 `chat-demo-debug-apk`，安装文件名为 `app-debug.apk`。
 
