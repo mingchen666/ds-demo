@@ -9,6 +9,16 @@ import { savedSessions } from './helpers/session-title-db.mjs'
 globalThis.__API_ORIGIN__ = 'https://deepseek.example.invalid'
 globalThis.document = { visibilityState: 'hidden' }
 globalThis.cancelAnimationFrame = () => {}
+globalThis.Image = class {
+  naturalWidth = 640
+  naturalHeight = 480
+
+  set src(_value) {}
+
+  decode() {
+    return Promise.resolve()
+  }
+}
 
 const sourceRoot = new URL('../src/', import.meta.url).href
 const databaseUrl = new URL('services/chat/db.js', sourceRoot).href

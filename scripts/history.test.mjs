@@ -127,6 +127,26 @@ for (const level of [0, 6]) {
   })
 }
 
+test('reports uncompressed archive bytes while importing', async () => {
+  const entries = entriesFor(session())
+  const file = archive(entries, 6)
+  const progress = []
+  await checkArchiveFormat(file)
+  await importArchive(file, (bytesRead, totalBytes) => {
+    progress.push({ bytesRead, totalBytes })
+  })
+
+  const expectedBytes = entries.reduce(
+    (total, [, value]) =>
+      total + (value instanceof Uint8Array ? value.byteLength : json(value).byteLength),
+    0
+  )
+  assert.ok(progress.length > 1)
+  assert.equal(progress[0].bytesRead, 0)
+  assert.equal(progress.at(-1).bytesRead, expectedBytes)
+  assert.equal(progress.at(-1).totalBytes, expectedBytes)
+})
+
 test('accepts the index and account entry before the session', async () => {
   const [manifest, conversation, index] = entriesFor(session())
   await importFile(archive([manifest, index, ['user.json', {}], conversation]))

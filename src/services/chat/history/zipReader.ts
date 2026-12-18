@@ -317,6 +317,10 @@ export const openArchive = async (file: File) => {
   const directory = await readDirectory(file)
   return {
     paths: directory.entries.map(({ path }) => path).filter((path) => !path.endsWith('/')),
+    totalBytes: directory.entries.reduce(
+      (total, entry) => total + (entry.path.endsWith('/') ? 0 : entry.size),
+      0
+    ),
     readEntries: (priority?: (path: string) => number) => readEntries(file, directory, priority),
   }
 }

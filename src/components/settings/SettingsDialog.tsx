@@ -17,6 +17,7 @@ import {
   clearHistory,
   exportHistory,
   importHistory,
+  type HistoryImportProgress,
 } from '../../services/chat/backup.js'
 import { deliverHistoryArchive } from '../../services/chat/history/exportDelivery.js'
 import {
@@ -125,6 +126,19 @@ const SettingsContent = () => {
   const historyDelete = useHistoryDelete()
   const replacingHistory = useChatStore((state) => state.importingHistory)
   const historyBusy = historyImport.busy || historyDelete.busy || replacingHistory
+
+  useEffect(() => {
+    if (!historyImport.busy) {
+      return
+    }
+    const warnBeforeUnload = (event: BeforeUnloadEvent) => {
+      event.preventDefault()
+      event.returnValue = ''
+    }
+    window.addEventListener('beforeunload', warnBeforeUnload)
+    return () => window.removeEventListener('beforeunload', warnBeforeUnload)
+  }, [historyImport.busy])
+
   return (
     <>
       <Modal
@@ -134,7 +148,7 @@ const SettingsContent = () => {
         mainClassName={styles.dialogMain}
         bottomSheetOnMobile
         onClose={() => {
-          if (!historyDelete.busy) {
+          if (!historyBusy) {
             closeSettings()
           }
         }}
@@ -589,12 +603,19 @@ const ImportConfirm = ({
   historyImport: ReturnType<typeof useHistoryImport>
 }) => {
   const t = useTranslate()
+  const importing = historyImport.busy
+  const progress = historyImport.progress
+  const readingArchive = progress?.stage === 'reading' && progress.totalBytes > 0
+  const progressPercent = readingArchive
+    ? Math.min(100, Math.floor((progress.bytesRead / progress.totalBytes) * 100))
+    : 0
   return (
     <Modal
-      title={t('historyImportConfirmTitle')}
+      title={t(importing ? 'historyImportProgressTitle' : 'historyImportConfirmTitle')}
       className={styles.importConfirm}
+      bottomSheetOnMobile
       onClose={historyImport.cancel}
-      footer={
+      footer={importing ? null : (
         <>
           <Button variant="outlined" size="m" autoFocus onClick={historyImport.cancel}>
             {t('cancel')}
@@ -603,9 +624,52 @@ const ImportConfirm = ({
             {t('historyImportConfirm')}
           </Button>
         </>
-      }
+      )}
     >
-      <div className={styles.importConfirmText}>{t('historyImportConfirmDescription')}</div>
+      {importing && progress ? (
+        <div className={styles.importProgress}>
+          <div className={styles.importProgressStatus}>
+            <span className={styles.importProgressSpinner} aria-hidden="true" />
+            <p role="status" aria-live="polite">
+              {t(
+                progress.stage === 'preparing'
+                  ? 'historyImporting'
+                  : (`historyImportProgress_${progress.stage}` as TranslationKey)
+              )}
+            </p>
+          </div>
+          <div className={styles.importProgressMeter} aria-live="off">
+            {readingArchive ? (
+              <>
+                <progress
+                  value={progress.bytesRead}
+                  max={progress.totalBytes}
+                  aria-label={t('historyImportProgressReading')}
+                />
+                <div className={styles.importProgressSummary}>
+                  <span>
+                    {t('historyImportProgressBytes', {
+                      completed: formatSize(progress.bytesRead),
+                      total: formatSize(progress.totalBytes),
+                    })}
+                  </span>
+                  <strong>{progressPercent}%</strong>
+                </div>
+              </>
+            ) : (
+              <progress aria-label={t('historyImportProgressReading')} />
+            )}
+          </div>
+          <div className={styles.importProgressNotice}>
+            <span aria-hidden="true">
+              <IconInfoOutline16 />
+            </span>
+            <span>{t('historyImportProgressNotice')}</span>
+          </div>
+        </div>
+      ) : (
+        <div className={styles.importConfirmText}>{t('historyImportConfirmDescription')}</div>
+      )}
     </Modal>
   )
 }
@@ -658,28 +722,59 @@ const useHistoryImport = () => {
   const [file, setFile] = useState<File | null>(null)
   const [busy, setBusy] = useState(false)
   const [status, setStatus] = useState<Status>(null)
+  const [progress, setProgress] = useState<HistoryImportProgress | null>(null)
   const importing = useRef(false)
+  const lastProgressUpdate = useRef(0)
 
   const confirm = async () => {
     if (!file || importing.current) {
       return
     }
     importing.current = true
-    setFile(null)
     setBusy(true)
+    setProgress({ stage: 'preparing' })
+    lastProgressUpdate.current = 0
     setStatus(null)
     try {
-      const count = await importHistory(file)
+      const count = await importHistory(file, (nextProgress) => {
+        const now = Date.now()
+        if (
+          nextProgress.stage !== 'reading' ||
+          now - lastProgressUpdate.current >= 150 ||
+          nextProgress.bytesRead === nextProgress.totalBytes
+        ) {
+          setProgress(nextProgress)
+          lastProgressUpdate.current = now
+        }
+      })
+      setFile(null)
       setStatus({ key: count === 1 ? 'historyImportedOne' : 'historyImported', params: { count } })
     } catch (error) {
+      setFile(null)
       setStatus(errorStatus('historyImportFailed', error))
     } finally {
       importing.current = false
       setBusy(false)
+      setProgress(null)
     }
   }
 
-  return { file, busy, status, select: setFile, cancel: () => setFile(null), confirm }
+  return {
+    file,
+    busy,
+    progress,
+    status,
+    select: (selected: File) => {
+      setStatus(null)
+      setFile(selected)
+    },
+    cancel: () => {
+      if (!importing.current) {
+        setFile(null)
+      }
+    },
+    confirm,
+  }
 }
 
 /** 导入 = 覆盖：用选中文件替换本地全部会话与附件。 */
@@ -762,7 +857,7 @@ const ExportHistory = ({ disabled }: { disabled: boolean }) => {
   return (
     <SettingCell
       label={t('exportAllLabel')}
-      description={t('historyExportDescription')}
+      description={t(empty ? 'historyExportEmpty' : 'historyExportDescription')}
       status={status}
       action={
         <Button

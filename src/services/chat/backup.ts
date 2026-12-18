@@ -48,15 +48,31 @@ export const exportHistory = (): Promise<{ name: string; blob: Blob }> =>
     return { name: backupFileName(now), blob }
   })
 
+export type HistoryImportProgress =
+  | { stage: 'preparing' | 'validating' | 'waiting' | 'saving' }
+  | { stage: 'reading'; bytesRead: number; totalBytes: number }
+
 /**
  * 确认覆盖后调用：先检查 ZIP 格式与版本，校验失败时保留正在生成的回答；
  * 通过后从 ZIP 流式写入暂存，成功才替换原有会话与图片原件。返回导入的会话数。
  */
-export const importHistory = (file: File): Promise<number> =>
+export const importHistory = (
+  file: File,
+  onProgress?: (progress: HistoryImportProgress) => void
+): Promise<number> =>
   enqueueBackup(async () => {
+    onProgress?.({ stage: 'validating' })
     const { checkArchiveFormat, importArchive } = await import('./history/importArchive.js')
     await checkArchiveFormat(file)
-    return replaceHistory(() => importArchive(file))
+    return replaceHistory(
+      async () => {
+        await importArchive(file, (bytesRead, totalBytes) =>
+          onProgress?.({ stage: 'reading', bytesRead, totalBytes })
+        )
+        onProgress?.({ stage: 'saving' })
+      },
+      { onWaiting: () => onProgress?.({ stage: 'waiting' }) }
+    )
   })
 
 /** 确认删除后调用：以空历史原子替换全部本地会话与附件，保留 API Key 和其他设置。 */

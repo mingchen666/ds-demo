@@ -424,6 +424,15 @@ export const en = {
   historyImportConfirmTitle: 'Import chat history?',
   historyImportConfirmDescription:
     'The uploaded chat history will replace all your current chats. Import anyway?',
+  historyImporting: 'Importing chat history. Keep this page open…',
+  historyImportProgressTitle: 'Importing chat history',
+  historyImportProgress_validating: 'Checking the history archive…',
+  historyImportProgress_waiting: 'Stopping the current response and preparing to replace local chats…',
+  historyImportProgress_reading: 'Unpacking and importing chats and attachments…',
+  historyImportProgress_saving: 'Archive read. Saving data and replacing local chats…',
+  historyImportProgressReading: 'History import progress',
+  historyImportProgressBytes: 'Read {completed} / {total}',
+  historyImportProgressNotice: 'Keep this page open. Do not refresh or close it.',
   historyImportDescription:
     'Supports DeepSeek history ZIPs for moving chats and archived image originals. Import replaces all local chats and attachments and clears unsent drafts. It does not migrate models, providers, global memories, or other app settings.',
   historyImportedOne: 'Imported 1 chat',
@@ -432,6 +441,7 @@ export const en = {
     'Chat history import failed: {message} Your existing chats have not been replaced.',
   historyExportFailed: 'Export failed: {message}',
   exportAllLabel: 'Export all chats',
+  historyExportEmpty: 'There are no chat histories to export yet.',
   historyExportDescription:
     'Exports a DeepSeek history ZIP for moving chats. Includes all chats and local image originals. Other attachments retain file details only. API keys, models, and app settings are not included.',
   appBackupLabel: 'Complete app backup',

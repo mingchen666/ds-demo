@@ -719,6 +719,7 @@ const waitForIdle = (sessionId?: string) =>
 export const replaceHistory = async (
   write: () => Promise<void>,
   options?: db.StagingCommitOptions & {
+    onWaiting?: () => void
     beforeCommit?: () => Promise<void>
     rollback?: () => Promise<void>
   }
@@ -740,6 +741,7 @@ export const replaceHistory = async (
     historyEpoch += 1
     initTask = undefined
     sessionLoads.clear()
+    options?.onWaiting?.()
     await waitForIdle()
     await db.clearStaging()
     let summaries: SessionSummary[]
