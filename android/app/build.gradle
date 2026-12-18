@@ -2,13 +2,11 @@ apply plugin: 'com.android.application'
 
 def releaseKeystorePath = System.getenv('ANDROID_KEYSTORE_PATH')
 def releaseKeystorePassword = System.getenv('ANDROID_KEYSTORE_PASSWORD')
-def releaseKeyAlias = System.getenv('ANDROID_KEY_ALIAS')
-def releaseKeyPassword = System.getenv('ANDROID_KEY_PASSWORD')
+def releaseKeyAlias = 'dschat'
+def releaseKeyPassword = releaseKeystorePassword
 def releaseSigningConfigured = [
     releaseKeystorePath,
-    releaseKeystorePassword,
-    releaseKeyAlias,
-    releaseKeyPassword
+    releaseKeystorePassword
 ].every { value -> value != null && !value.trim().isEmpty() }
 def releaseBuildRequested = gradle.startParameter.taskNames.any { taskName ->
     taskName.toLowerCase().contains('release')

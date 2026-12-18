@@ -8,20 +8,18 @@ Android APK 工作流仅在 GitHub Actions 中手动运行时构建已签名的 
 
 ### 配置稳定的发布签名
 
-首次打包前生成一把长期使用的密钥。保存好密钥库文件和密码，并妥善备份。丢失密钥后，已发布 APK 无法用新密钥覆盖更新。
+首次打包前生成一把长期使用的密钥。电脑安装 JDK 即可生成，不需要 Android SDK。保存好密钥库文件和密码，并妥善备份。丢失密钥后，已发布 APK 无法用新密钥覆盖更新。创建时别名使用 `dschat`，询问密钥密码时直接按回车，沿用密钥库密码。
 
 ```powershell
-keytool -genkeypair -v -keystore ds-chat-release.jks -storetype JKS -keyalg RSA -keysize 2048 -validity 10000 -alias dschat
+keytool -genkeypair -v -keystore ds-chat-release.jks -storetype JKS -keyalg RSA -keysize 2048 -validity 10000 -alias dschat -dname "CN=DS Chat, O=DS Chat, C=CN"
 ```
 
-在 GitHub 仓库 Settings → Secrets and variables → Actions 中新增以下 Repository secrets：
+在 GitHub 仓库 Settings → Secrets and variables → Actions 中新增以下两个 Repository secrets：
 
 | Secret | 内容 |
 | --- | --- |
 | `ANDROID_KEYSTORE_BASE64` | 将 `ds-chat-release.jks` 转换为 Base64 后的完整字符串 |
 | `ANDROID_KEYSTORE_PASSWORD` | 创建密钥库时设置的密码 |
-| `ANDROID_KEY_ALIAS` | `dschat` |
-| `ANDROID_KEY_PASSWORD` | 该别名对应的密钥密码 |
 
 PowerShell 转 Base64 命令为 `[Convert]::ToBase64String([IO.File]::ReadAllBytes(".\ds-chat-release.jks"))`。密钥文件不应提交到 Git。此后所有 release APK 都使用这把密钥签名，保证同一应用可以原位升级。
 
