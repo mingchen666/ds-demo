@@ -58,7 +58,7 @@
       try {
         const response = await fetch('/update.json', { cache: 'no-cache' })
         const release = await response.json()
-        if (!response.ok || release.appId !== 'com.chatdemo.mobile') {
+        if (!response.ok || release.appId !== 'com.dschat.mobile') {
           throw new Error('Invalid update manifest.')
         }
         document.querySelector('#version-name').textContent = release.versionName

@@ -1,5 +1,5 @@
 {
-  "appId": "com.chatdemo.mobile",
+  "appId": "com.dschat.mobile",
   "appName": "DS Chat",
   "webDir": "dist",
   "server": {

@@ -1,4 +1,4 @@
-package com.chatdemo.mobile;
+package com.dschat.mobile;
 
 import com.getcapacitor.BridgeActivity;
 

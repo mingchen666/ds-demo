@@ -4,13 +4,32 @@ Android 包使用 Capacitor WebView 加载 `dist`。聊天、Provider/模型档�
 
 ## GitHub Actions 构建
 
-Android APK 工作流仅在 GitHub Actions 中手动运行时构建调试版 APK，并将 APK 上传为 Actions artifact。如果仓库还没有 `android/` 工程，工作流会使用锁定的 Capacitor 版本生成工程再构建。
+Android APK 工作流仅在 GitHub Actions 中手动运行时构建已签名的 release APK，并将 APK 上传为 Actions artifact。如果仓库还没有 `android/` 工程，工作流会使用锁定的 Capacitor 版本生成工程再构建。应用标识为 `com.dschat.mobile`。这会作为新应用安装，旧包名的安装和本地数据不会自动迁移。
+
+### 配置稳定的发布签名
+
+首次打包前生成一把长期使用的密钥。保存好密钥库文件和密码，并妥善备份。丢失密钥后，已发布 APK 无法用新密钥覆盖更新。
+
+```powershell
+keytool -genkeypair -v -keystore ds-chat-release.jks -storetype JKS -keyalg RSA -keysize 2048 -validity 10000 -alias dschat
+```
+
+在 GitHub 仓库 Settings → Secrets and variables → Actions 中新增以下 Repository secrets：
+
+| Secret | 内容 |
+| --- | --- |
+| `ANDROID_KEYSTORE_BASE64` | 将 `ds-chat-release.jks` 转换为 Base64 后的完整字符串 |
+| `ANDROID_KEYSTORE_PASSWORD` | 创建密钥库时设置的密码 |
+| `ANDROID_KEY_ALIAS` | `dschat` |
+| `ANDROID_KEY_PASSWORD` | 该别名对应的密钥密码 |
+
+PowerShell 转 Base64 命令为 `[Convert]::ToBase64String([IO.File]::ReadAllBytes(".\ds-chat-release.jks"))`。密钥文件不应提交到 Git。此后所有 release APK 都使用这把密钥签名，保证同一应用可以原位升级。
 
 在 GitHub 仓库 Variables 中设置 `SEARCH_PROXY_ORIGIN`，值为 Cloudflare Pages 站点 origin。在 Pages 项目的 Worker Variables 中设置 `CAPACITOR_ALLOWED_ORIGINS` 为 `https://localhost`。该 origin 与 `capacitor.config.json` 中的 Android HTTPS scheme 对应。代理只接受配置的应用来源。
 
 Android APK 工作流会将官网更新清单地址 `https://ds-chat.examind.top/update.json` 编译进应用。清单的版本代码高于已安装版本时，应用启动后会提示可用更新，用户可以暂不更新或前往夸克下载。手动本机构建时，在运行 `pnpm build` 前将 `UPDATE_JSON_URL` 环境变量设置为同一完整 HTTPS 地址。
 
-Actions 产物为调试 APK。可在 Actions 对应运行记录的 Artifacts 中下载 `chat-demo-debug-apk`，安装文件名为 `app-debug.apk`。
+Actions 产物为 release APK。可在 Actions 对应运行记录的 Artifacts 中下载 `ds-chat-release-apk`，安装文件名为 `app-release.apk`。密钥 secrets 未配置时，工作流会在构建前停止。
 
 ## 本机环境
 
