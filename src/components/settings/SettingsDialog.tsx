@@ -784,16 +784,21 @@ const AppBackupPanel = ({ disabled }: { disabled: boolean }) => {
   const t = useTranslate()
   const [includeAttachments, setIncludeAttachments] = useState(true)
   const [includeCredentials, setIncludeCredentials] = useState(false)
+  const [exportOptionsOpen, setExportOptionsOpen] = useState(false)
   const [file, setFile] = useState<File | null>(null)
   const [preview, setPreview] = useState<AppBackupPreview | null>(null)
   const [busy, setBusy] = useState(false)
   const [status, setStatus] = useState<Status>(null)
+  const [exportStatus, setExportStatus] = useState<Status>(null)
   const [scope, setScope] = useState<AppBackupPreview | null>(null)
   const [scopeError, setScopeError] = useState(false)
   const [restoreProgress, setRestoreProgress] = useState<{ completed: number; total: number } | null>(null)
   const fileInput = useRef<HTMLInputElement>(null)
 
   useEffect(() => {
+    if (!exportOptionsOpen) {
+      return
+    }
     let current = true
     setScope(null)
     setScopeError(false)
@@ -811,17 +816,19 @@ const AppBackupPanel = ({ disabled }: { disabled: boolean }) => {
     return () => {
       current = false
     }
-  }, [includeAttachments, includeCredentials])
+  }, [exportOptionsOpen, includeAttachments, includeCredentials])
 
   const onExport = async () => {
     setBusy(true)
-    setStatus({ key: 'appBackupWorking' })
+    setExportStatus({ key: 'appBackupWorking' })
     try {
       const { name, blob, preview: result } = await exportAppBackup({
         includeAttachments,
         includeCredentials,
       })
       await deliverHistoryArchive(name, blob)
+      setExportOptionsOpen(false)
+      setExportStatus(null)
       setStatus({
         key: 'appBackupExported',
         params: {
@@ -831,7 +838,7 @@ const AppBackupPanel = ({ disabled }: { disabled: boolean }) => {
         },
       })
     } catch (error) {
-      setStatus(errorStatus('appBackupFailed', error))
+      setExportStatus(errorStatus('appBackupFailed', error))
     } finally {
       setBusy(false)
     }
@@ -894,40 +901,6 @@ const AppBackupPanel = ({ disabled }: { disabled: boolean }) => {
 
   return (
     <>
-      <div className={styles.backupOptions}>
-        {scope ? (
-          <p role="status">
-            {t('appBackupScope', {
-              sessions: scope.sessionCount,
-              groups: scope.groupCount,
-              models: scope.modelCount,
-              memories: scope.memoryCount,
-              attachments: scope.attachmentCount,
-              size: formatSize(scope.estimatedBytes),
-            })}
-          </p>
-        ) : null}
-        {scopeError ? <p role="alert">{t('appBackupScopeFailed')}</p> : null}
-        <label>
-          <input
-            type="checkbox"
-            checked={includeAttachments}
-            disabled={disabled || busy}
-            onChange={(event) => setIncludeAttachments(event.target.checked)}
-          />
-          <span>{t('appBackupIncludeAttachments')}</span>
-        </label>
-        <label>
-          <input
-            type="checkbox"
-            checked={includeCredentials}
-            disabled={disabled || busy}
-            onChange={(event) => setIncludeCredentials(event.target.checked)}
-          />
-          <span>{t('appBackupIncludeCredentials')}</span>
-        </label>
-        {includeCredentials ? <p role="alert">{t('appBackupCredentialsWarning')}</p> : null}
-      </div>
       <SettingCell
         label={t('appBackupLabel')}
         description={t('appBackupDescription')}
@@ -938,7 +911,13 @@ const AppBackupPanel = ({ disabled }: { disabled: boolean }) => {
             size="m"
             className={styles.cellButton}
             disabled={disabled || busy}
-            onClick={() => void onExport()}
+            onClick={() => {
+              setIncludeAttachments(true)
+              setIncludeCredentials(false)
+              setStatus(null)
+              setExportStatus(null)
+              setExportOptionsOpen(true)
+            }}
           >
             <IconDownloadOutline16 />
             {t(busy ? 'appBackupWorking' : 'appBackupExport')}
@@ -980,6 +959,82 @@ const AppBackupPanel = ({ disabled }: { disabled: boolean }) => {
           {t(status.key, status.reason ? { message: t(status.reason) } : status.params)}
         </div>
       ) : null}
+      {exportOptionsOpen ? (
+        <Modal
+          title={t('appBackupOptionsTitle')}
+          className={styles.deleteConfirm}
+          bottomSheetOnMobile
+          onClose={() => {
+            if (!busy) {
+              setExportOptionsOpen(false)
+            }
+          }}
+          footer={
+            <div className={styles.deleteActions} aria-busy={busy}>
+              <Button
+                variant="outlined"
+                disabled={busy}
+                onClick={() => setExportOptionsOpen(false)}
+              >
+                {t('cancel')}
+              </Button>
+              <Button disabled={disabled || busy} onClick={() => void onExport()}>
+                {t(busy ? 'appBackupWorking' : 'appBackupExport')}
+              </Button>
+            </div>
+          }
+        >
+          <div className={styles.backupOptions}>
+            <p>{t('appBackupOptionsDescription')}</p>
+            {scope ? (
+              <p role="status">
+                {t('appBackupScope', {
+                  sessions: scope.sessionCount,
+                  groups: scope.groupCount,
+                  models: scope.modelCount,
+                  memories: scope.memoryCount,
+                  attachments: scope.attachmentCount,
+                  size: formatSize(scope.estimatedBytes),
+                })}
+              </p>
+            ) : null}
+            {scopeError ? <p role="alert">{t('appBackupScopeFailed')}</p> : null}
+            <label>
+              <input
+                type="checkbox"
+                checked={includeAttachments}
+                disabled={disabled || busy}
+                onChange={(event) => setIncludeAttachments(event.target.checked)}
+              />
+              <span>{t('appBackupIncludeAttachments')}</span>
+            </label>
+            <label>
+              <input
+                type="checkbox"
+                checked={includeCredentials}
+                disabled={disabled || busy}
+                onChange={(event) => setIncludeCredentials(event.target.checked)}
+              />
+              <span>{t('appBackupIncludeCredentials')}</span>
+            </label>
+            {includeCredentials ? <p role="alert">{t('appBackupCredentialsWarning')}</p> : null}
+            {!includeCredentials ? <p>{t('appBackupCredentialsOmitted')}</p> : null}
+            {exportStatus ? (
+              <div
+                className={clsx(styles.backupStatus, exportStatus.error && styles.error)}
+                role={exportStatus.error ? 'alert' : 'status'}
+              >
+                {t(
+                  exportStatus.key,
+                  exportStatus.reason
+                    ? { message: t(exportStatus.reason) }
+                    : exportStatus.params
+                )}
+              </div>
+            ) : null}
+          </div>
+        </Modal>
+      ) : null}
       {file && preview ? (
         <Modal
           title={t('appBackupConfirmTitle')}
@@ -1012,6 +1067,7 @@ const AppBackupPanel = ({ disabled }: { disabled: boolean }) => {
             <p>{t('appBackupConfirmDescription')}</p>
             <p>{previewDescription(preview)}</p>
             {preview.credentialsIncluded ? <p>{t('appBackupCredentialsIncluded')}</p> : null}
+            {!preview.credentialsIncluded ? <p>{t('appBackupCredentialsOmitted')}</p> : null}
             {restoreProgress ? (
               <p role="status">
                 {t('appBackupRestoreProgress', restoreProgress)}

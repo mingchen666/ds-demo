@@ -1487,6 +1487,9 @@
 
   p {
     margin: 0;
+  }
+
+  [role='alert'] {
     color: var(--dsw-alias-label-warning, #b54708);
   }
 }

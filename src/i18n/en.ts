@@ -425,7 +425,7 @@ export const en = {
   historyImportConfirmDescription:
     'The uploaded chat history will replace all your current chats. Import anyway?',
   historyImportDescription:
-    'Importing chat history replaces all local chats and attachments. Supports ZIP files exported from DeepSeek.',
+    'Supports DeepSeek history ZIPs for moving chats and archived image originals. Import replaces all local chats and attachments and clears unsent drafts. It does not migrate models, providers, global memories, or other app settings.',
   historyImportedOne: 'Imported 1 chat',
   historyImported: 'Imported {count} chats',
   historyImportFailed:
@@ -433,15 +433,18 @@ export const en = {
   historyExportFailed: 'Export failed: {message}',
   exportAllLabel: 'Export all chats',
   historyExportDescription:
-    'Includes all chat history and locally stored images. Other attachments retain file details only. Your API Key is not included.',
+    'Exports a DeepSeek history ZIP for moving chats. Includes all chats and local image originals. Other attachments retain file details only. API keys, models, and app settings are not included.',
   appBackupLabel: 'Complete app backup',
-  appBackupDescription: 'Backs up chats, groups, models, memories, and settings. Custom provider URLs need to be reconfigured after restore. This is separate from DeepSeek history ZIPs; unsent drafts are excluded.',
+  appBackupDescription: 'For restoring this app, backs up chats, groups, models, memories, and settings. Attachment files and credentials are optional. Custom provider URLs need to be reconfigured after restore. Unsent drafts are excluded.',
+  appBackupOptionsTitle: 'Create an app backup',
+  appBackupOptionsDescription: 'Choose whether to include local attachment files and credentials. Attachment files are included by default. API keys and search credentials are excluded by default.',
   appBackupExport: 'Create backup',
   appBackupRestore: 'Restore app backup',
-  appBackupRestoreDescription: 'Only app backup ZIPs are accepted. Restore replaces local chats, attachments, models, memories, and settings.',
-  appBackupIncludeAttachments: 'Include local attachment files (on by default)',
+  appBackupRestoreDescription: 'Only app backup ZIPs are accepted. Restore replaces local chats, attachments, models, memories, and settings, and clears unsent drafts.',
+  appBackupIncludeAttachments: 'Include local attachment files',
   appBackupIncludeCredentials: 'Include configured API keys and search credentials',
   appBackupCredentialsWarning: 'This ZIP will contain readable credentials. Keep it secure; encryption is not available in this release.',
+  appBackupCredentialsOmitted: 'This backup omits credentials. Restoring it removes API keys and search credentials already configured on the destination.',
   appBackupWorking: 'Working…',
   appBackupRestoreProgress: 'Restoring archive entries {completed}/{total}…',
   appBackupScope: 'Estimated: {sessions} chats, {groups} groups, {models} models, {memories} memory entries, and {attachments} attachments; about {size}.',

@@ -294,7 +294,14 @@ export const estimateAppBackupScope = async (
   ])
   const providers = useProviders.getState().providers
   const preferences = exportBackupPreferences(includeCredentials)
-  const serializedSize = [sessions, groups, providers, models, memories, preferences].reduce(
+  const serializedSize = [
+    sessions,
+    groups,
+    safeProviders(providers, includeCredentials),
+    models,
+    memories,
+    preferences,
+  ].reduce(
     (total, value) => total + jsonBlob(value).size,
     0
   )
@@ -320,7 +327,7 @@ export const estimateAppBackupScope = async (
     memoryCount: memories.length,
     attachmentCount,
     attachmentBytes,
-    credentialsIncluded: false,
+    credentialsIncluded: includeCredentials,
     estimatedBytes: serializedSize + attachmentBytes + 22 + entryCount * 76,
   }
 }
