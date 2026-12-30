@@ -8,8 +8,7 @@
 }
 
 .available,
-.extractionCode,
-.downloadUnavailable {
+.extractionCode {
   margin: 0;
 }
 
@@ -30,7 +29,6 @@
   color: var(--dsw-alias-brand-primary);
 }
 
-.extractionCode,
-.downloadUnavailable {
+.extractionCode {
   color: var(--dsw-alias-label-secondary);
 }

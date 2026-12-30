@@ -1,6 +1,6 @@
 import clsx from 'clsx'
 import { useTranslate } from '../../i18n/index.js'
-import type { AppUpdateManifest } from '../../services/appUpdate.js'
+import type { PublishedAppUpdate } from '../../services/appUpdate.js'
 import { Button } from '../base/Button.js'
 import buttonStyles from '../base/Button.module.css'
 import { Modal } from '../base/Modal.js'
@@ -10,7 +10,7 @@ export const UpdatePromptDialog = ({
   manifest,
   onDismiss,
 }: {
-  manifest: AppUpdateManifest
+  manifest: PublishedAppUpdate
   onDismiss: () => void
 }) => {
   const t = useTranslate()
@@ -28,17 +28,15 @@ export const UpdatePromptDialog = ({
           <Button variant="outlined" size="m" onClick={onDismiss}>
             {t('aboutUpdateLater')}
           </Button>
-          {shareUrl ? (
-            <a
-              className={clsx(buttonStyles.button, buttonStyles.primary, buttonStyles.m)}
-              href={shareUrl}
-              target="_blank"
-              rel="noreferrer noopener"
-              onClick={onDismiss}
-            >
-              {t('aboutDownloadUpdate')}
-            </a>
-          ) : null}
+          <a
+            className={clsx(buttonStyles.button, buttonStyles.primary, buttonStyles.m)}
+            href={shareUrl}
+            target="_blank"
+            rel="noreferrer noopener"
+            onClick={onDismiss}
+          >
+            {t('aboutDownloadUpdate')}
+          </a>
         </>
       }
     >
@@ -53,15 +51,11 @@ export const UpdatePromptDialog = ({
             ))}
           </ul>
         ) : null}
-        {shareUrl ? (
-          manifest.download.extractionCode ? (
-            <p className={styles.extractionCode}>
-              {t('aboutExtractionCode', { code: manifest.download.extractionCode })}
-            </p>
-          ) : null
-        ) : (
-          <p className={styles.downloadUnavailable}>{t('aboutUpdateDownloadUnavailable')}</p>
-        )}
+        {manifest.download.extractionCode ? (
+          <p className={styles.extractionCode}>
+            {t('aboutExtractionCode', { code: manifest.download.extractionCode })}
+          </p>
+        ) : null}
       </div>
     </Modal>
   )

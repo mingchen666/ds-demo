@@ -3,7 +3,7 @@ import { App as CapacitorApp } from '@capacitor/app'
 import { Capacitor } from '@capacitor/core'
 import { useTranslate } from '../i18n/index.js'
 import { useSettings } from '../services/settings.js'
-import { checkForUpdate, type AppUpdateManifest } from '../services/appUpdate.js'
+import { checkForUpdate, type PublishedAppUpdate } from '../services/appUpdate.js'
 import {
   useIsMobile,
   useIsPhoneViewport,
@@ -73,7 +73,7 @@ export const App = () => {
   const activeId = useChatStore((state) => state.activeId)
   const settingsDialogOpen = useSettingsDialog((state) => state.open)
   useMobileViewport(isMobile || isPhoneViewport || settingsDialogOpen)
-  const [availableUpdate, setAvailableUpdate] = useState<AppUpdateManifest | null>(null)
+  const [availableUpdate, setAvailableUpdate] = useState<PublishedAppUpdate | null>(null)
   const updateCheckStarted = useRef(false)
 
   usePreventPageScroll(isMobile)

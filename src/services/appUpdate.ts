@@ -11,6 +11,10 @@ export type AppUpdateManifest = {
   }
 }
 
+export type PublishedAppUpdate = Omit<AppUpdateManifest, 'download'> & {
+  download: Omit<AppUpdateManifest['download'], 'shareUrl'> & { shareUrl: string }
+}
+
 const isAppUpdateManifest = (value: unknown): value is AppUpdateManifest => {
   if (!value || typeof value !== 'object' || Array.isArray(value)) {
     return false
@@ -37,8 +41,8 @@ const isAppUpdateManifest = (value: unknown): value is AppUpdateManifest => {
   )
 }
 
-/** Returns a newer Android release, or null when the installed build is current. */
-export const checkForUpdate = async (): Promise<AppUpdateManifest | null> => {
+/** Returns a downloadable Android update, or null when the installed app is current or a release is pending. */
+export const checkForUpdate = async (): Promise<PublishedAppUpdate | null> => {
   const url = new URL(__UPDATE_JSON_URL__)
   if (url.protocol !== 'https:') {
     throw new Error('The update metadata URL must use HTTPS.')
@@ -67,14 +71,17 @@ export const checkForUpdate = async (): Promise<AppUpdateManifest | null> => {
       return null
     }
 
-    if (value.download.shareUrl !== null) {
-      const downloadUrl = new URL(value.download.shareUrl)
-      if (downloadUrl.protocol !== 'https:') {
-        throw new Error('The update URL must use HTTPS.')
-      }
+    const shareUrl = value.download.shareUrl
+    if (shareUrl === null) {
+      return null
     }
 
-    return value
+    const downloadUrl = new URL(shareUrl)
+    if (downloadUrl.protocol !== 'https:') {
+      throw new Error('The update URL must use HTTPS.')
+    }
+
+    return { ...value, download: { ...value.download, shareUrl } }
   } finally {
     window.clearTimeout(timeout)
   }

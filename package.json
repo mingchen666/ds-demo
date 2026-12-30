@@ -19,6 +19,7 @@
     "test:message-search": "node --test scripts/messageSearch.test.mjs",
     "test:message-versions": "node --test scripts/messageVersions.test.mjs",
     "test:app-backup": "node --test scripts/appBackup.test.mjs",
+    "test:app-update": "node --test scripts/appUpdate.test.mjs",
     "test:drafts": "node --test scripts/drafts.test.mjs",
     "test:export-delivery": "node --test scripts/exportDelivery.test.mjs",
     "lint": "oxlint src rspack.config.ts",

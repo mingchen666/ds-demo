@@ -1,7 +1,11 @@
 import { useState } from 'react'
+import { Capacitor } from '@capacitor/core'
 import clsx from 'clsx'
 import { useTranslate } from '../../i18n/index.js'
-import { checkForUpdate as checkAppForUpdate, type AppUpdateManifest } from '../../services/appUpdate.js'
+import {
+  checkForUpdate as checkAppForUpdate,
+  type PublishedAppUpdate,
+} from '../../services/appUpdate.js'
 import buttonStyles from '../base/Button.module.css'
 import { IconRightUpOutline14 } from '../base/icons.js'
 import styles from './AboutPanel.module.css'
@@ -11,13 +15,14 @@ const XIAOHONGSHU_PROFILE_URL = 'https://xhslink.cn/o/4KV3y3ot3zR'
 type UpdateState =
   | { status: 'idle' }
   | { status: 'checking' }
-  | { status: 'current' }
-  | { status: 'available'; manifest: AppUpdateManifest }
+  | { status: 'no-downloadable-update' }
+  | { status: 'available'; manifest: PublishedAppUpdate }
   | { status: 'error' }
 
 /** The displayed version and version code are injected from the shipped Android build. */
 export const AboutPanel = () => {
   const t = useTranslate()
+  const isAndroidApp = Capacitor.isNativePlatform() && Capacitor.getPlatform() === 'android'
   const version = document.querySelector<HTMLMetaElement>(
     'meta[name="application-version"]'
   )?.content
@@ -29,7 +34,7 @@ export const AboutPanel = () => {
     try {
       const manifest = await checkAppForUpdate()
       if (!manifest) {
-        setUpdateState({ status: 'current' })
+        setUpdateState({ status: 'no-downloadable-update' })
         return
       }
       setUpdateState({ status: 'available', manifest })
@@ -55,7 +60,7 @@ export const AboutPanel = () => {
         <p>{t('aboutProjectDescription')}</p>
         <p>{t('aboutDataSummary')}</p>
       </div>
-      {__UPDATE_JSON_URL__ ? (
+      {__UPDATE_JSON_URL__ && isAndroidApp ? (
         <section className={styles.update} aria-label={t('aboutUpdatesTitle')}>
           <div className={styles.updateHeading}>
             <div>
@@ -77,7 +82,9 @@ export const AboutPanel = () => {
             </button>
           </div>
           <div className={styles.updateResult} aria-live="polite">
-            {updateState.status === 'current' ? <p>{t('aboutAlreadyUpToDate')}</p> : null}
+            {updateState.status === 'no-downloadable-update' ? (
+              <p>{t('aboutNoDownloadableUpdate')}</p>
+            ) : null}
             {updateState.status === 'error' ? <p>{t('aboutUpdateCheckFailed')}</p> : null}
             {updateState.status === 'available' ? (
               <div className={styles.updateDetails}>
@@ -89,27 +96,21 @@ export const AboutPanel = () => {
                     ))}
                   </ul>
                 ) : null}
-                {updateState.manifest.download.shareUrl ? (
-                  <>
-                    <a
-                      className={clsx(buttonStyles.button, buttonStyles.primary, buttonStyles.m)}
-                      href={updateState.manifest.download.shareUrl}
-                      target="_blank"
-                      rel="noreferrer noopener"
-                    >
-                      {t('aboutDownloadUpdate')}
-                    </a>
-                    {updateState.manifest.download.extractionCode ? (
-                      <p>
-                        {t('aboutExtractionCode', {
-                          code: updateState.manifest.download.extractionCode,
-                        })}
-                      </p>
-                    ) : null}
-                  </>
-                ) : (
-                  <p>{t('aboutUpdateDownloadUnavailable')}</p>
-                )}
+                <a
+                  className={clsx(buttonStyles.button, buttonStyles.primary, buttonStyles.m)}
+                  href={updateState.manifest.download.shareUrl}
+                  target="_blank"
+                  rel="noreferrer noopener"
+                >
+                  {t('aboutDownloadUpdate')}
+                </a>
+                {updateState.manifest.download.extractionCode ? (
+                  <p>
+                    {t('aboutExtractionCode', {
+                      code: updateState.manifest.download.extractionCode,
+                    })}
+                  </p>
+                ) : null}
               </div>
             ) : null}
           </div>
