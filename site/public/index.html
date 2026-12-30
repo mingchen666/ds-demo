@@ -40,7 +40,7 @@
       <section class="hero">
         <div class="hero-grid page-width">
           <div class="hero-copy">
-            <p class="eyebrow"><span>DS Chat for Android</span><span id="current-version-label">v1.1.0</span></p>
+            <p class="eyebrow"><span>DS Chat for Android</span><span id="current-version-label">v1.2.0（待发布）</span></p>
             <h1>用自己的模型<span class="hero-small-break"><br /></span> API，<br />在 Android 上<span class="hero-mobile-break"><br /></span>继续聊。</h1>
             <p class="hero-lead">添加服务商 API Key，选择模型开始对话。网页搜索、附件、本地历史导入和完整备份都在同一个应用中。</p>
             <div class="hero-actions">
@@ -135,7 +135,8 @@
         const response = await fetch('/update.json', { cache: 'no-cache' })
         const release = await response.json()
         if (response.ok && typeof release.versionName === 'string') {
-          versionLabel.textContent = 'v' + release.versionName
+          const releasePending = typeof release.download?.shareUrl !== 'string'
+          versionLabel.textContent = 'v' + release.versionName + (releasePending ? '（待发布）' : '')
         }
       } catch {
         // Keep the static version visible while the update endpoint is unavailable.

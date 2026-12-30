@@ -22,12 +22,12 @@
     <main id="main" class="page-width document-page">
       <p class="eyebrow">Android</p>
       <h1>下载与安装</h1>
-      <p class="page-lead">查看当前版本，按 Android 系统提示完成 APK 安装。</p>
+      <p class="page-lead">查看发布版本和安装方式，按 Android 系统提示完成 APK 安装。</p>
       <section class="download-status" aria-labelledby="download-status-title">
         <div>
-          <p class="status-label">当前版本</p>
-          <h2 id="download-status-title">DS Chat <span id="version-name">1.1.0</span></h2>
-          <p id="download-status" role="status" aria-live="polite">APK 分享地址尚未提供。</p>
+          <p class="status-label">版本信息</p>
+          <h2 id="download-status-title">DS Chat <span id="version-name">1.2.0</span></h2>
+          <p id="download-status" role="status" aria-live="polite">v1.2.0 的 APK 下载地址尚未发布。</p>
           <a id="download-link" class="button button-primary" href="" hidden>打开夸克下载</a>
           <p id="extraction-code" hidden></p>
         </div>
@@ -72,7 +72,7 @@
             extractionCode.hidden = false
           }
         } else {
-          status.textContent = 'APK 分享地址尚未提供。'
+          status.textContent = '此版本的 APK 下载地址发布后，将显示在此页面。'
         }
       } catch {
         status.textContent = '暂时无法读取版本信息，请稍后重试。'
