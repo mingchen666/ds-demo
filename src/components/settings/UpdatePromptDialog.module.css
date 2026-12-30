@@ -2,6 +2,10 @@
   width: min(460px, calc(100vw - 32px));
 }
 
+.downloadButton {
+  text-decoration: none;
+}
+
 .details {
   display: grid;
   gap: 13px;

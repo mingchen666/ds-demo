@@ -20,7 +20,6 @@ export const UpdatePromptDialog = ({
     <Modal
       title={t('aboutUpdatesTitle')}
       closable
-      bottomSheetOnMobile
       className={styles.dialog}
       onClose={onDismiss}
       footer={
@@ -29,7 +28,12 @@ export const UpdatePromptDialog = ({
             {t('aboutUpdateLater')}
           </Button>
           <a
-            className={clsx(buttonStyles.button, buttonStyles.primary, buttonStyles.m)}
+            className={clsx(
+              buttonStyles.button,
+              buttonStyles.primary,
+              buttonStyles.m,
+              styles.downloadButton
+            )}
             href={shareUrl}
             target="_blank"
             rel="noreferrer noopener"
