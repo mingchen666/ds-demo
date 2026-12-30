@@ -28,9 +28,9 @@ Cloudflare Pages 项目使用 Direct Upload。GitHub Actions 的「Deploy DS Cha
 
 ## 发布 Android 更新
 
-v1.2.0 的应用版本为 1.2.0，Android versionCode 为 3。本版更新说明已同步到 [更新日志](public/changelog/index.html) 和 [Android 更新清单](public/update.json)，内容与仓库根目录的 [CHANGELOG.md](../CHANGELOG.md) 保持一致。APK 分享地址和提取码仍为空，取得并核验 v1.2.0 APK 后再填写，不能沿用旧版本下载链接。
+v1.2.0 的应用版本为 1.2.0，Android versionCode 为 3。本版更新说明已同步到 [更新日志](public/changelog/index.html) 和 [Android 更新清单](public/update.json)，内容与仓库根目录的 [CHANGELOG.md](../CHANGELOG.md) 保持一致。v1.2.0 沿用现有夸克分享链接，发布前需在该分享位置提供 v1.2.0 APK。
 
-提交和推送不会发布官网。由于官网会展示更新清单中的版本，Android 应用也会据此提示可用更新，只有填入对应版本的真实 APK 下载地址后，才手动运行 “Deploy DS Chat website” 工作流。
+提交和推送不会发布官网。由于官网会展示更新清单中的版本，Android 应用也会据此提示可用更新，只有相同夸克分享链接已提供 v1.2.0 APK 后，才手动运行 “Deploy DS Chat website” 工作流。
 
 发布新版本前确认 package.json 的版本名称与 android/app/build.gradle 中的 versionName、递增后的 versionCode 一致，再同步修改 update.json 的版本、更新说明和正式下载资料。应用以整数版本代码判断更新。Android APK 工作流会将 https://ds-chat.examind.top/update.json 编译进应用，手动本机构建时可通过 UPDATE_JSON_URL 环境变量覆盖该地址。
 
