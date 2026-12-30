@@ -36,6 +36,8 @@ export const getVisibleMessages = (session: Session): Message[] => {
 
 export type MessageVersions = { ids: string[]; index: number }
 
+export const MAX_MESSAGE_VERSIONS = 10
+
 /** 一次遍历收集兄弟版本；版本列表未变化时复用旧对象与索引，避免流式正文更新重绘历史消息。 */
 export const buildMessageVersions = (
   session: Session,
@@ -71,6 +73,12 @@ export const buildMessageVersions = (
     })
   }
   return unchanged ? previous : versions
+}
+
+/** 同一组兄弟消息最多保留十个可切换版本。 */
+export const canAddMessageVersion = (session: Session, messageId: string): boolean => {
+  const versions = buildMessageVersions(normalizeSession(session), new Map()).get(messageId)
+  return versions !== undefined && versions.ids.length < MAX_MESSAGE_VERSIONS
 }
 
 /** 新消息挂在指定父节点下，并选择新分支；原节点与其后续对话保持不变。 */

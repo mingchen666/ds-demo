@@ -2,8 +2,14 @@
   position: absolute;
   inset: 0;
   display: flex;
+  box-sizing: border-box;
+  padding-top: env(safe-area-inset-top, 0px);
   overflow: hidden;
   background-color: var(--dsw-alias-bg-base);
+}
+
+.frame[hidden] {
+  display: none;
 }
 
 .main {

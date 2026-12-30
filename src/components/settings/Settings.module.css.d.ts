@@ -5,6 +5,25 @@ declare const styles: {
   readonly navItem: string
   readonly navItemActive: string
   readonly content: string
+  readonly providerContent: string
+  readonly phoneBack: string
+  readonly phoneClose: string
+  readonly phoneHome: string
+  readonly phoneHomeGroup: string
+  readonly phoneHomeHeading: string
+  readonly phoneHomeEntries: string
+  readonly phoneEntry: string
+  readonly phoneEntryIcon: string
+  readonly phoneEntryLabel: string
+  readonly phoneEntrySummary: string
+  readonly phoneEntryChevron: string
+  readonly phoneContent: string
+  readonly settingsPage: string
+  readonly pageHeader: string
+  readonly pageHomeHeader: string
+  readonly pageTitle: string
+  readonly phoneSubpage: string
+  readonly dialogTitle: string
   readonly cell: string
   readonly row: string
   readonly text: string

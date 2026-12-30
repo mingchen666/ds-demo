@@ -5,6 +5,7 @@ import { useIsMobile } from '../../app/viewport.js'
 import { IconEditOutline16 } from '../base/icons.js'
 import { editMessage, retryUpload } from '../../services/chat/store.js'
 import { stopReadAloud } from '../../services/speech/readAloud.js'
+import { MAX_MESSAGE_VERSIONS } from '../../services/chat/branches.js'
 import type { UserMessage as UserMessageType } from '../../services/chat/types.js'
 import { Button } from '../base/Button.js'
 import { IconButton } from '../base/IconButton.js'
@@ -43,7 +44,9 @@ export const UserMessage = memo(function UserMessage({
   const [draft, setDraft] = useState(message.content)
   const textareaRef = useRef<HTMLTextAreaElement>(null)
   const isMobile = useIsMobile()
-  const canSend = !busy && (draft.trim() !== '' || message.files.length > 0)
+  const versionLimitReached = versions.ids.length >= MAX_MESSAGE_VERSIONS
+  const canSend =
+    !busy && !versionLimitReached && (draft.trim() !== '' || message.files.length > 0)
 
   useLayoutEffect(() => {
     const textarea = textareaRef.current
@@ -90,7 +93,7 @@ export const UserMessage = memo(function UserMessage({
             autoFocus
             rows={1}
             value={draft}
-            disabled={busy}
+            disabled={busy || versionLimitReached}
             onChange={(event) => setDraft(event.target.value)}
             onKeyDown={(event) => {
               if (event.nativeEvent.isComposing) {
@@ -121,9 +124,11 @@ export const UserMessage = memo(function UserMessage({
               {message.content ? <CopyButton text={message.content} /> : null}
               <IconButton
                 icon={<IconEditOutline16 />}
-                tooltip={t('editMessage')}
+                tooltip={
+                  versionLimitReached ? t('messageVersionLimitReached') : t('editMessage')
+                }
                 tooltipPlacement="bottom"
-                disabled={busy}
+                disabled={busy || versionLimitReached}
                 onClick={() => {
                   setDraft(message.content)
                   setEditing(true)

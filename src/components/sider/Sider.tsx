@@ -37,7 +37,7 @@ import { IconButton } from '../base/IconButton.js'
 import { Menu } from '../base/Menu.js'
 import { Modal } from '../base/Modal.js'
 import { showToast } from '../base/toastState.js'
-import { openSettings } from '../settings/settingsDialogState.js'
+import { openSettingsHome } from '../settings/settingsDialogState.js'
 import { openHelp } from '../help/helpCenterState.js'
 import { closeMobileSider, useMobileSider } from './mobileSiderState.js'
 import { SessionGroupDialogs, type SessionGroupDialog } from './SessionGroupDialogs.js'
@@ -567,7 +567,14 @@ export const Sider = ({ mobile = false }: { mobile?: boolean }) => {
             </span>
             <span className={styles.settingsLabel}>{t('guideEntry')}</span>
           </button>
-          <button type="button" className={styles.settings} onClick={() => openSettings('general')}>
+          <button
+            type="button"
+            className={styles.settings}
+            onClick={() => {
+              openSettingsHome()
+              closeMobileSider()
+            }}
+          >
             <span className={styles.settingsIcon}>
               <IconSettingsOutline16 />
             </span>

@@ -33,7 +33,13 @@ import {
   useUploads,
 } from '../attachments.js'
 import { setSessionGroupCollapsed, useSettings } from '../settings.js'
-import { appendBranch, getVisibleMessages, normalizeSession, selectVersion } from './branches.js'
+import {
+  appendBranch,
+  canAddMessageVersion,
+  getVisibleMessages,
+  normalizeSession,
+  selectVersion,
+} from './branches.js'
 import * as db from './db.js'
 import { validateSessionGroupName } from './groupNames.js'
 import {
@@ -1257,6 +1263,9 @@ export const regenerateReply = (sessionId: string, messageId?: string) => {
   if (question?.role !== 'user' || previous?.role !== 'assistant') {
     return
   }
+  if (!canAddMessageVersion(session, previous.id)) {
+    return
+  }
   const history = path.slice(0, index - 1)
   const reply = createReply(previous, false, session.contextLengthBudget)
   updateSession(sessionId, (s) => ({
@@ -1281,6 +1290,9 @@ export const editMessage = (sessionId: string, messageId: string, content: strin
   const previous = path[index]
   const text = content.trim()
   if (previous?.role !== 'user' || (!text && previous.files.length === 0)) {
+    return false
+  }
+  if (!canAddMessageVersion(session, previous.id)) {
     return false
   }
   const question: UserMessage = {

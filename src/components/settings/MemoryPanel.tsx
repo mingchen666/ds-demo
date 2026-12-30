@@ -9,6 +9,7 @@ import { Modal } from '../base/Modal.js'
 import {
   IconDownloadOutline16,
   IconEditOutline16,
+  IconPlusOutline14,
   IconSearchOutline16,
   IconTrashOutline16,
   IconUploadOutline14,
@@ -239,6 +240,7 @@ export const MemoryPanel = () => {
                 setMessage(null)
               }}
             >
+              <IconPlusOutline14 />
               {t('memoryAddEntry')}
             </Button>
           </div>

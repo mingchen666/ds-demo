@@ -6,6 +6,7 @@ import { describeReply } from '../../services/chat/describe.js'
 import { canContinueReply } from '../../services/chat/reply.js'
 import { continueReply, regenerateReply } from '../../services/chat/store.js'
 import { stopReadAloud } from '../../services/speech/readAloud.js'
+import { MAX_MESSAGE_VERSIONS } from '../../services/chat/branches.js'
 import type { AssistantMessage as AssistantMessageType } from '../../services/chat/types.js'
 import { openSettings } from '../settings/settingsDialogState.js'
 import { IconButton } from '../base/IconButton.js'
@@ -45,6 +46,7 @@ export const AssistantMessage = memo(function AssistantMessage({
 }) {
   const t = useTranslate()
   const view = useReplyView(message, streaming)
+  const versionLimitReached = versions.ids.length >= MAX_MESSAGE_VERSIONS
   const panelEntry = useSearchPanel((state) => state.entry)
   const notice = streaming ? null : describeReply(message)
   // 安全拒绝：已下发的思考与正文按协议丢弃，只显示模板答复。
@@ -148,9 +150,11 @@ export const AssistantMessage = memo(function AssistantMessage({
             ) : null}
             <IconButton
               icon={<IconRefreshOutline16 />}
-              tooltip={t('regenerate')}
+              tooltip={
+                versionLimitReached ? t('messageVersionLimitReached') : t('regenerate')
+              }
               tooltipPlacement="bottom"
-              disabled={busy || refused}
+              disabled={busy || refused || versionLimitReached}
               onClick={() => {
                 stopReadAloud()
                 regenerateReply(sessionId, message.id)

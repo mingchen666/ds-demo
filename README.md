@@ -52,7 +52,7 @@ See `deploy/nginx-server.conf` for a ready-to-merge configuration; the Chinese g
 
 With web access enabled, the model chooses whether to search, read a page, or answer directly. DeepSeek built-in search uses its server tools. Exa, AnySearch, and Firecrawl also provide an on-demand `read_url` tool; Bing RSS only provides search. External tools allow up to five searches and five page reads per reply, with URL deduplication and context budgeting. AnySearch extraction reuses `/api/search/anysearch` and forwards only to its fixed `/v1/extract` upstream. External quotas and fees are set by each provider.
 
-- Multiple conversations with automatic titles, renaming, and deletion; edit prompts, regenerate replies, and switch between message branches.
+- Multiple conversations with automatic titles, renaming, and deletion; edit prompts, regenerate replies, and switch between message branches, with up to 10 versions per message including the initial version.
 - Streaming replies, deep thinking, smart search, link reading, and source citations; stop generation or continue eligible replies.
 - Upload, paste, or drag and drop attachments; use voice input and read replies aloud. A live audio spectrum appears in the first row of the input area while recording on mobile.
 - Markdown, syntax highlighting, KaTeX math, and Mermaid diagrams.

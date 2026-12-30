@@ -266,7 +266,7 @@
 }
 .memoryEditorModal {
   width: min(520px, calc(100vw - 32px));
-  max-height: calc(100dvh - 48px);
+  max-height: calc(var(--app-viewport-height, 100dvh) - 48px);
 }
 .memoryEditorMain {
   min-height: 0;

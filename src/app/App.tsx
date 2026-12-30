@@ -1,9 +1,15 @@
 import { useEffect, useRef, useState } from 'react'
+import { App as CapacitorApp } from '@capacitor/app'
 import { Capacitor } from '@capacitor/core'
 import { useTranslate } from '../i18n/index.js'
 import { useSettings } from '../services/settings.js'
 import { checkForUpdate, type AppUpdateManifest } from '../services/appUpdate.js'
-import { useIsMobile, useMobileViewport, usePreventPageScroll } from './viewport.js'
+import {
+  useIsMobile,
+  useIsPhoneViewport,
+  useMobileViewport,
+  usePreventPageScroll,
+} from './viewport.js'
 import {
   bindChatPersistence,
   initChat,
@@ -17,11 +23,17 @@ import { closeSearchPanel } from '../components/search/searchPanelState.js'
 import { SessionView } from '../components/session/SessionView.js'
 import { MobileHeader } from '../components/session/MobileHeader.js'
 import { Welcome } from '../components/session/Welcome.js'
-import { ensureApiKey, useSettingsDialog } from '../components/settings/settingsDialogState.js'
+import {
+  backFromSettings,
+  bindSettingsNavigation,
+  ensureApiKey,
+  useSettingsDialog,
+} from '../components/settings/settingsDialogState.js'
 import { SettingsDialog } from '../components/settings/SettingsDialog.js'
 import { UpdatePromptDialog } from '../components/settings/UpdatePromptDialog.js'
 import { HelpCenter } from '../components/help/HelpCenter.js'
 import { Toast } from '../components/base/Toast.js'
+import { closeTopModal } from '../components/base/Modal.js'
 import { showToast } from '../components/base/toastState.js'
 import { onUploadNotice } from '../services/attachments.js'
 import { useProviders } from '../services/providers/store.js'
@@ -39,6 +51,7 @@ const DISMISSED_UPDATE_VERSION_KEY = 'ds-chat-dismissed-update-version-code'
 export const App = () => {
   const t = useTranslate()
   const isMobile = useIsMobile()
+  const isPhoneViewport = useIsPhoneViewport()
   const locale = useSettings((state) => state.locale)
   // 移动端侧边栏以独立抽屉管理开合状态
   const siderCollapsed = useSettings((state) => state.siderCollapsed) && !isMobile
@@ -54,12 +67,12 @@ export const App = () => {
   const sessionLoadError = useChatStore((state) =>
     state.activeId === null ? false : state.sessionLoadErrors[state.activeId] === true
   )
-  const frameRef = useMobileViewport(isMobile)
   const streaming = useChatStore((state) =>
     state.activeId === null ? false : Object.hasOwn(state.streaming, state.activeId)
   )
   const activeId = useChatStore((state) => state.activeId)
   const settingsDialogOpen = useSettingsDialog((state) => state.open)
+  useMobileViewport(isMobile || isPhoneViewport || settingsDialogOpen)
   const [availableUpdate, setAvailableUpdate] = useState<AppUpdateManifest | null>(null)
   const updateCheckStarted = useRef(false)
 
@@ -71,8 +84,30 @@ export const App = () => {
 
   // 文件数、存储空间达到上限时，附件上只显示「上传失败」，原因用 toast 说明
   useEffect(() => onUploadNotice(showToast), [])
+  useEffect(bindSettingsNavigation, [])
   useEffect(bindChatPersistence, [])
   useEffect(bindDraftPersistence, [])
+
+  useEffect(() => {
+    if (Capacitor.getPlatform() !== 'android') {
+      return
+    }
+    const listener = CapacitorApp.addListener('backButton', ({ canGoBack }) => {
+      if (closeTopModal()) {
+        return
+      }
+      if (useSettingsDialog.getState().open) {
+        if (!useChatStore.getState().importingHistory) {
+          backFromSettings()
+        }
+      } else if (canGoBack) {
+        window.history.back()
+      } else {
+        void CapacitorApp.minimizeApp().catch(() => {})
+      }
+    })
+    return () => void listener.then((handle) => handle.remove()).catch(() => {})
+  }, [])
 
   // 首次使用时提示设置 API Key；刷新同一标签页不重复打断对话。
   useEffect(() => {
@@ -85,7 +120,11 @@ export const App = () => {
     } catch {
       // Storage 不可用时仍显示首次使用提示；明确发起请求时也会再次检查 Key。
     }
-    void initialized.then(ensureApiKey)
+    void initialized.then(() => {
+      if (!useSettingsDialog.getState().open) {
+        ensureApiKey()
+      }
+    })
   }, [])
 
   // 搜索结果面板只属于当前会话
@@ -150,7 +189,7 @@ export const App = () => {
 
   return (
     <>
-      <div ref={frameRef} className={styles.frame}>
+      <div className={styles.frame} hidden={isPhoneViewport && settingsDialogOpen}>
         {isMobile ? <MobileSider /> : siderCollapsed ? null : <Sider />}
         <main className={styles.main}>
           {saveError ? (
@@ -207,7 +246,7 @@ export const App = () => {
         </main>
         <SearchPanel />
       </div>
-      <SettingsDialog />
+      <SettingsDialog page={isPhoneViewport} />
       {availableUpdate && !settingsDialogOpen ? (
         <UpdatePromptDialog manifest={availableUpdate} onDismiss={dismissUpdate} />
       ) : null}

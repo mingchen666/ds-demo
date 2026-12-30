@@ -1,6 +1,6 @@
 .dialog {
   width: 460px;
-  max-height: calc(100dvh - 32px);
+  max-height: calc(var(--app-viewport-height, 100dvh) - 32px);
 }
 
 .main {

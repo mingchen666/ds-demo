@@ -1,10 +1,13 @@
 import clsx from 'clsx'
-import { useEffect, useId, useRef, useState, type ReactNode } from 'react'
+import { useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
+import BackIcon from '../../assets/icons/back.svg'
 import ContextIcon from '../../assets/icons/context.svg'
 import MemoryIcon from '../../assets/icons/memory.svg'
 import ModelIcon from '../../assets/icons/model.svg'
 import {
   IconDataOutline16,
+  IconChevronRightOutline14,
+  IconCloseOutline16,
   IconDownloadOutline16,
   IconGlobeLanguageOutline14,
   IconInfoOutline16,
@@ -30,6 +33,8 @@ import {
 import { formatSize } from '../../services/attachments.js'
 import { useChatStore } from '../../services/chat/store.js'
 import { useProviders } from '../../services/providers/store.js'
+import { DEFAULT_CONTEXT_LENGTH } from '../../services/providers/types.js'
+import { useMemoryStore } from '../../services/memory/store.js'
 import { regionCodes, getRegionName, provinces } from '../../services/location.js'
 import {
   isChineseBrowser,
@@ -51,7 +56,8 @@ import {
 } from '../../services/search/config.js'
 import { useTranslate, type TranslationKey, type TranslationMessage } from '../../i18n/index.js'
 import { Button } from '../base/Button.js'
-import { Modal } from '../base/Modal.js'
+import { Modal, ModalBrowserBack } from '../base/Modal.js'
+import { IconButton } from '../base/IconButton.js'
 import { Select } from '../base/Select.js'
 import { showToast } from '../base/toastState.js'
 import { ProvidersPanel } from './ProvidersPanel.js'
@@ -59,18 +65,23 @@ import { ContextPanel } from './ContextPanel.js'
 import { MemoryPanel } from './MemoryPanel.js'
 import { PersonalizationPanel } from './PersonalizationPanel.js'
 import { AboutPanel } from './AboutPanel.js'
+import { formatContextLength } from './contextLength.js'
 import { ModelPicker } from '../chatInput/ModelPicker.js'
 import { openHelp } from '../help/helpCenterState.js'
-import { closeSettings, useSettingsDialog, type SettingsSection } from './settingsDialogState.js'
+import type { SettingsSection } from '../../app/settingsPaths.js'
+import {
+  backFromSettings,
+  closeSettings,
+  openSettings,
+  settingsHref,
+  useSettingsDialog,
+} from './settingsDialogState.js'
 import styles from './Settings.module.css'
 
-/**
- * 设置弹窗：分通用设置、个性化、模型、搜索和数据管理等页面。
- * 桌面端为居中弹窗、左侧导航；移动端为底部弹层、导航横排在内容上方
- */
-export const SettingsDialog = () => {
+/** 同一设置路由在手机显示页面，在平板和桌面显示居中弹窗。 */
+export const SettingsDialog = ({ page }: { page: boolean }) => {
   const open = useSettingsDialog((state) => state.open)
-  return open ? <SettingsContent /> : null
+  return open ? <SettingsContent page={page} /> : null
 }
 
 const sections: { value: SettingsSection; label: TranslationKey; icon: ReactNode }[] = [
@@ -109,23 +120,131 @@ const sections: { value: SettingsSection; label: TranslationKey; icon: ReactNode
   { value: 'about', label: 'settingDialogAsideAboutOptionLabel', icon: <IconInfoOutline16 /> },
 ]
 
-const SettingsContent = () => {
+const sectionGroups: { label: TranslationKey; sections: SettingsSection[] }[] = [
+  { label: 'settingsHomeGroupPreferences', sections: ['general', 'personalization'] },
+  { label: 'settingsHomeGroupModels', sections: ['providers', 'context', 'memory', 'search'] },
+  { label: 'settingsHomeGroupApp', sections: ['data', 'about'] },
+]
+
+const appearanceLabels: Record<'light' | 'dark' | 'system', TranslationKey> = {
+  light: 'personalizationAppearanceLight',
+  dark: 'personalizationAppearanceDark',
+  system: 'personalizationAppearanceSystem',
+}
+
+const searchModeLabels: Record<SearchProviderMode, TranslationKey> = {
+  deepseek: 'settingsWebSearchModeDeepSeek',
+  exa: 'settingsWebSearchModeExa',
+  bing: 'settingsWebSearchModeBing',
+  anysearch: 'settingsWebSearchModeAnySearch',
+  firecrawl: 'settingsWebSearchModeFirecrawl',
+  off: 'settingsWebSearchModeOff',
+}
+
+const SettingsHome = ({ onNavigate }: { onNavigate: (section: SettingsSection) => void }) => {
   const t = useTranslate()
+  const themePreference = useSettings((state) => state.themePreference)
+  const searchEnabled = useSettings((state) => state.search)
+  const searchProviderMode = useSettings((state) => state.searchProviderMode)
+  const memoryEnabled = useMemoryStore((state) => state.enabled)
+  const currentModel = useProviders((state) =>
+    state.models.find((model) => model.id === state.selectedModelId)
+  )
+  const currentProvider = useProviders((state) =>
+    state.providers.find((provider) => provider.id === currentModel?.providerId)
+  )
+  const sessionCount = useChatStore((state) => state.sessions.length)
+  const sessionBudget = useChatStore((state) =>
+    state.activeId ? state.sessionCache[state.activeId]?.contextLengthBudget : undefined
+  )
+  const modelBudget = currentModel?.contextLength ?? DEFAULT_CONTEXT_LENGTH
+  const appVersion = document.querySelector<HTMLMetaElement>(
+    'meta[name="application-version"]'
+  )?.content
+  const summaries: Record<SettingsSection, string> = {
+    general: currentModel?.name ?? t('settingsHomeNoModel'),
+    providers: currentProvider?.name ?? t('settingsHomeNoProvider'),
+    context: sessionBudget === undefined
+      ? t('contextSessionBudgetFollowOption', { value: formatContextLength(modelBudget) })
+      : formatContextLength(Math.min(sessionBudget, modelBudget)),
+    memory: t(memoryEnabled ? 'settingsHomeMemoryEnabled' : 'settingsHomeMemoryDisabled'),
+    search: t(searchModeLabels[searchEnabled ? searchProviderMode : 'off']),
+    personalization: t(appearanceLabels[themePreference]),
+    data: t('settingsHomeSessionCount', { count: sessionCount }),
+    about: appVersion ? t('aboutVersion', { version: appVersion }) : t('settingsHomeAppInfo'),
+  }
+
+  return (
+    <nav className={styles.phoneHome} aria-label={t('settings')}>
+      {sectionGroups.map((group) => (
+        <section key={group.label} className={styles.phoneHomeGroup}>
+          <h2 className={styles.phoneHomeHeading}>{t(group.label)}</h2>
+          <ul className={styles.phoneHomeEntries}>
+            {group.sections.map((value) => {
+              const item = sections.find((entry) => entry.value === value)
+              if (!item) {
+                return null
+              }
+              return (
+                <li key={value}>
+                  <a
+                    href={settingsHref(value)}
+                    data-settings-entry={value}
+                    className={styles.phoneEntry}
+                    onClick={(event) => {
+                      if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) {
+                        return
+                      }
+                      event.preventDefault()
+                      onNavigate(value)
+                    }}
+                  >
+                    <span className={styles.phoneEntryIcon} aria-hidden="true">{item.icon}</span>
+                    <span className={styles.phoneEntryLabel}>{t(item.label)}</span>
+                    <span className={styles.phoneEntrySummary}>{summaries[value]}</span>
+                    <span className={styles.phoneEntryChevron} aria-hidden="true">
+                      <IconChevronRightOutline14 />
+                    </span>
+                  </a>
+                </li>
+              )
+            })}
+          </ul>
+        </section>
+      ))}
+    </nav>
+  )
+}
+
+const SettingsContent = ({ page }: { page: boolean }) => {
+  const t = useTranslate()
+  const routeSection = useSettingsDialog((state) => state.section)
+  const requestId = useSettingsDialog((state) => state.requestId)
+  const section = routeSection ?? 'general'
+  const pageTitle = sections.find((item) => item.value === routeSection)?.label ?? 'settingsTitle'
   const showModelPicker = useSettings((state) => state.showModelPicker)
   const documentParseMode = useSettings((state) => state.documentParseMode)
+  const titleId = useId()
   const tabsId = useId()
-  // 打开时按调用方指定的分组选中，之后在弹窗内切换
-  const [section, setSection] = useState(() => useSettingsDialog.getState().section)
-  const requestedSection = useSettingsDialog((state) => state.section)
-  // 弹窗已打开时，其他面板调用 openSettings 仍能切换分组（例如上下文页跳转模型设置）。
-  useEffect(() => {
-    setSection(requestedSection)
-  }, [requestedSection])
-  // 切换分组不丢失正在输入的 API Key 与导入状态
+  const titleRef = useRef<HTMLHeadingElement>(null)
+  const contentRef = useRef<HTMLDivElement>(null)
+  const homeScrollTop = useRef(0)
   const historyImport = useHistoryImport()
   const historyDelete = useHistoryDelete()
   const replacingHistory = useChatStore((state) => state.importingHistory)
   const historyBusy = historyImport.busy || historyDelete.busy || replacingHistory
+
+  useLayoutEffect(() => {
+    const content = contentRef.current
+    if (!content) {
+      return
+    }
+    const atPhoneHome = page && routeSection === null
+    content.scrollTop = atPhoneHome ? homeScrollTop.current : 0
+    if (page) {
+      titleRef.current?.focus({ preventScroll: true })
+    }
+  }, [page, routeSection, requestId])
 
   useEffect(() => {
     if (!historyImport.busy) {
@@ -139,156 +258,215 @@ const SettingsContent = () => {
     return () => window.removeEventListener('beforeunload', warnBeforeUnload)
   }, [historyImport.busy])
 
-  return (
+  const panel = (
     <>
-      <Modal
-        title={t('settings')}
-        closable
-        className={styles.dialog}
-        mainClassName={styles.dialogMain}
-        bottomSheetOnMobile
-        onClose={() => {
-          if (!historyBusy) {
-            closeSettings()
-          }
-        }}
-      >
-        <div role="tablist" aria-label={t('settings')} className={styles.navigation}>
-          {sections.map((item) => (
-            <button
-              key={item.value}
-              type="button"
-              role="tab"
-              id={`${tabsId}-${item.value}`}
-              aria-controls={`${tabsId}-panel`}
-              aria-selected={section === item.value}
-              tabIndex={section === item.value ? 0 : -1}
-              className={clsx(styles.navItem, section === item.value && styles.navItemActive)}
-              onClick={() => setSection(item.value)}
-              onKeyDown={(event) => {
-                const index = sections.indexOf(item)
-                const next =
-                  event.key === 'Home'
-                    ? 0
-                    : event.key === 'End'
-                      ? sections.length - 1
-                      : event.key === 'ArrowRight' || event.key === 'ArrowDown'
-                        ? (index + 1) % sections.length
-                        : event.key === 'ArrowLeft' || event.key === 'ArrowUp'
-                          ? (index + sections.length - 1) % sections.length
-                          : null
-                const nextSection = next === null ? undefined : sections[next]
-                if (nextSection && next !== null) {
-                  event.preventDefault()
-                  setSection(nextSection.value)
-                  const button = event.currentTarget.parentElement?.querySelectorAll('button')[next]
-                  button?.focus({ preventScroll: true })
-                  button?.scrollIntoView({ block: 'nearest', inline: 'nearest' })
-                }
-              }}
-            >
-              {item.icon}
-              {t(item.label)}
-            </button>
-          ))}
-        </div>
-        <div
-          role="tabpanel"
-          id={`${tabsId}-panel`}
-          aria-labelledby={`${tabsId}-${section}`}
-          className={styles.content}
+      {section === 'general' ? (
+        <>
+          <SettingCell
+            label={t('settingsCurrentModel')}
+            status={null}
+            action={
+              <ModelPicker
+                className={styles.currentModelPicker}
+                popupClassName={styles.currentModelPickerPopup}
+                side="bottom"
+                align="end"
+                maxHeight={320}
+              />
+            }
+          />
+          <SettingCell
+            label={t('settingsShowModelPicker')}
+            description={t('settingsShowModelPickerDescription')}
+            status={null}
+            action={
+              <button
+                type="button"
+                role="switch"
+                aria-checked={showModelPicker}
+                aria-label={t('settingsShowModelPicker')}
+                className={clsx(styles.switchButton, showModelPicker && styles.switchButtonOn)}
+                onClick={() => setShowModelPicker(!showModelPicker)}
+              >
+                <span className={styles.switchKnob} />
+              </button>
+            }
+          />
+          <SettingCell
+            label={t('settingsDocumentParseMode')}
+            description={t('settingsDocumentParseModeDescription')}
+            status={null}
+            action={
+              <Select<'text' | 'rich'>
+                ariaLabel={t('settingsDocumentParseMode')}
+                value={documentParseMode}
+                options={[
+                  { value: 'rich', label: t('documentParseModeRich') },
+                  { value: 'text', label: t('documentParseModeText') },
+                ]}
+                onChange={setDocumentParseMode}
+              />
+            }
+          />
+          <LocaleSetting />
+          <TtsVoiceSetting />
+          <LocationSetting />
+        </>
+      ) : section === 'personalization' ? (
+        <PersonalizationPanel />
+      ) : section === 'providers' ? (
+        <ProvidersPanel key={requestId} />
+      ) : section === 'search' ? (
+        <WebSearchSetting />
+      ) : section === 'context' ? (
+        <ContextPanel />
+      ) : section === 'memory' ? (
+        <MemoryPanel />
+      ) : section === 'about' ? (
+        <AboutPanel />
+      ) : (
+        <>
+          <ImportHistory historyImport={historyImport} disabled={historyBusy} />
+          <ExportHistory disabled={historyBusy} />
+          <AppBackupPanel disabled={historyBusy} />
+          <SettingCell
+            label={t('deleteAllSessions')}
+            status={null}
+            action={
+              <Button
+                variant="dangerOutlined"
+                size="m"
+                className={styles.cellButton}
+                disabled={historyBusy}
+                onClick={historyDelete.open}
+              >
+                {t('delete')}
+              </Button>
+            }
+          />
+        </>
+      )}
+    </>
+  )
+
+  return (
+    <ModalBrowserBack.Provider value>
+      {page ? (
+        <main className={styles.settingsPage} aria-labelledby={titleId}>
+          <header className={clsx(styles.pageHeader, routeSection === null && styles.pageHomeHeader)}>
+            {routeSection === null ? null : (
+              <IconButton
+                size="xl"
+                tone="primary"
+                className={styles.phoneBack}
+                icon={<BackIcon aria-hidden="true" />}
+                aria-label={t('settingsHomeBack')}
+                disabled={historyBusy}
+                onClick={backFromSettings}
+              />
+            )}
+            <h1 id={titleId} ref={titleRef} tabIndex={-1} className={styles.pageTitle}>
+              {t(pageTitle)}
+            </h1>
+            {routeSection === null ? (
+              <IconButton
+                size="xl"
+                tone="primary"
+                className={styles.phoneClose}
+                icon={<IconCloseOutline16 aria-hidden="true" />}
+                aria-label={t('settingsReturnToChat')}
+                disabled={historyBusy}
+                onClick={closeSettings}
+              />
+            ) : null}
+          </header>
+          <div
+            ref={contentRef}
+            className={clsx(styles.phoneContent, routeSection !== null && styles.phoneSubpage)}
+          >
+            {routeSection === null ? (
+              <SettingsHome
+                onNavigate={(nextSection) => {
+                  if (!historyBusy) {
+                    homeScrollTop.current = contentRef.current?.scrollTop ?? 0
+                    openSettings(nextSection)
+                  }
+                }}
+              />
+            ) : panel}
+          </div>
+        </main>
+      ) : (
+        <Modal
+          title={<span className={styles.dialogTitle}>{t('settingsTitle')}</span>}
+          closable
+          className={styles.dialog}
+          mainClassName={styles.dialogMain}
+          routeManaged
+          onClose={() => {
+            if (!historyBusy) {
+              closeSettings()
+            }
+          }}
         >
-          {section === 'general' ? (
-            <>
-              <SettingCell
-                label={t('settingsCurrentModel')}
-                status={null}
-                action={
-                  <ModelPicker
-                    className={styles.currentModelPicker}
-                    popupClassName={styles.currentModelPickerPopup}
-                    side="bottom"
-                    align="end"
-                    maxHeight={320}
-                  />
-                }
-              />
-              <SettingCell
-                label={t('settingsShowModelPicker')}
-                description={t('settingsShowModelPickerDescription')}
-                status={null}
-                action={
-                  <button
-                    type="button"
-                    role="switch"
-                    aria-checked={showModelPicker}
-                    aria-label={t('settingsShowModelPicker')}
-                    className={clsx(styles.switchButton, showModelPicker && styles.switchButtonOn)}
-                    onClick={() => setShowModelPicker(!showModelPicker)}
-                  >
-                    <span className={styles.switchKnob} />
-                  </button>
-                }
-              />
-              <SettingCell
-                label={t('settingsDocumentParseMode')}
-                description={t('settingsDocumentParseModeDescription')}
-                status={null}
-                action={
-                  <Select<'text' | 'rich'>
-                    ariaLabel={t('settingsDocumentParseMode')}
-                    value={documentParseMode}
-                    options={[
-                      { value: 'rich', label: t('documentParseModeRich') },
-                      { value: 'text', label: t('documentParseModeText') },
-                    ]}
-                    onChange={setDocumentParseMode}
-                  />
-                }
-              />
-              <LocaleSetting />
-              <TtsVoiceSetting />
-              <LocationSetting />
-            </>
-          ) : section === 'personalization' ? (
-            <PersonalizationPanel />
-          ) : section === 'providers' ? (
-            <ProvidersPanel />
-          ) : section === 'search' ? (
-            <WebSearchSetting />
-          ) : section === 'context' ? (
-            <ContextPanel />
-          ) : section === 'memory' ? (
-            <MemoryPanel />
-          ) : section === 'about' ? (
-            <AboutPanel />
-          ) : (
-            <>
-              <ImportHistory historyImport={historyImport} disabled={historyBusy} />
-              <ExportHistory disabled={historyBusy} />
-              <AppBackupPanel disabled={historyBusy} />
-              <SettingCell
-                label={t('deleteAllSessions')}
-                status={null}
-                action={
-                  <Button
-                    variant="dangerOutlined"
-                    size="m"
-                    className={styles.cellButton}
-                    disabled={historyBusy}
-                    onClick={historyDelete.open}
-                  >
-                    {t('delete')}
-                  </Button>
-                }
-              />
-            </>
-          )}
-        </div>
-      </Modal>
+          <div
+            role="tablist"
+            aria-orientation="vertical"
+            aria-label={t('settings')}
+            className={styles.navigation}
+          >
+            {sections.map((item) => (
+              <button
+                key={item.value}
+                type="button"
+                role="tab"
+                id={`${tabsId}-${item.value}`}
+                aria-controls={`${tabsId}-panel`}
+                aria-selected={section === item.value}
+                tabIndex={section === item.value ? 0 : -1}
+                className={clsx(styles.navItem, section === item.value && styles.navItemActive)}
+                onClick={() => openSettings(item.value)}
+                onKeyDown={(event) => {
+                  const index = sections.indexOf(item)
+                  const next =
+                    event.key === 'Home'
+                      ? 0
+                      : event.key === 'End'
+                        ? sections.length - 1
+                        : event.key === 'ArrowRight' || event.key === 'ArrowDown'
+                          ? (index + 1) % sections.length
+                          : event.key === 'ArrowLeft' || event.key === 'ArrowUp'
+                            ? (index + sections.length - 1) % sections.length
+                            : null
+                  const nextSection = next === null ? undefined : sections[next]
+                  if (nextSection && next !== null) {
+                    event.preventDefault()
+                    openSettings(nextSection.value)
+                    const button = event.currentTarget.parentElement?.querySelectorAll('button')[next]
+                    button?.focus({ preventScroll: true })
+                    button?.scrollIntoView({ block: 'nearest', inline: 'nearest' })
+                  }
+                }}
+              >
+                {item.icon}
+                {t(item.label)}
+              </button>
+            ))}
+          </div>
+          <div
+            role="tabpanel"
+            id={tabsId + '-panel'}
+            aria-labelledby={tabsId + '-' + section}
+            ref={contentRef}
+            className={clsx(styles.content, section === 'providers' && styles.providerContent)}
+          >
+            {panel}
+          </div>
+        </Modal>
+      )}
       {historyImport.file ? <ImportConfirm historyImport={historyImport} /> : null}
       {historyDelete.opened ? <DeleteAllConfirm historyDelete={historyDelete} /> : null}
-    </>
+    </ModalBrowserBack.Provider>
   )
 }
 
@@ -691,12 +869,14 @@ export const SettingCell = ({
   description,
   status,
   action,
+  children,
   className,
 }: {
   label: string
   description?: string
   status: Status
   action: ReactNode
+  children?: ReactNode
   className?: string
 }) => {
   const t = useTranslate()
@@ -711,6 +891,7 @@ export const SettingCell = ({
               : description}
           </div>
         ) : null}
+        {children}
       </div>
       {action}
     </div>
@@ -795,16 +976,6 @@ const ImportHistory = ({
       status={historyImport.status}
       action={
         <>
-          <button
-            type="button"
-            className={styles.textLink}
-            onClick={() => {
-              closeSettings()
-              openHelp('import')
-            }}
-          >
-            {t('historyImportGuide')}
-          </button>
           <Button
             variant="outlined"
             size="m"
@@ -830,7 +1001,18 @@ const ImportHistory = ({
           />
         </>
       }
-    />
+    >
+      <button
+        type="button"
+        className={styles.textLink}
+        onClick={() => {
+          closeSettings()
+          openHelp('import')
+        }}
+      >
+        {t('historyImportGuide')}
+      </button>
+    </SettingCell>
   )
 }
 

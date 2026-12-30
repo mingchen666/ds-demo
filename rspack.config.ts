@@ -120,6 +120,7 @@ export const createConfig = ({
   performance: { hints: false },
   devServer: {
     port: 8090,
+    historyApiFallback: true,
     setupMiddlewares: (middlewares) => {
       middlewares.unshift({ name: 'search-proxy', middleware: searchProxyMiddleware })
       return middlewares

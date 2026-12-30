@@ -1,7 +1,9 @@
-import { useEffect, useLayoutEffect, useRef, useSyncExternalStore } from 'react'
+import { useEffect, useLayoutEffect, useSyncExternalStore } from 'react'
 
-/** 窄于 768px 按移动端布局 */
+/** 窄于 768px 时使用应用的紧凑布局。 */
 const query = window.matchMedia('not all and (min-width: 768px)')
+const narrowSettingsQuery = window.matchMedia('not all and (min-width: 600px)')
+const shortSettingsQuery = window.matchMedia('not all and (min-height: 600px)')
 
 const subscribe = (onChange: () => void) => {
   query.addEventListener('change', onChange)
@@ -9,6 +11,25 @@ const subscribe = (onChange: () => void) => {
 }
 
 export const useIsMobile = () => useSyncExternalStore(subscribe, () => query.matches)
+
+const subscribeToPhoneViewport = (onChange: () => void) => {
+  narrowSettingsQuery.addEventListener('change', onChange)
+  shortSettingsQuery.addEventListener('change', onChange)
+  window.addEventListener('resize', onChange)
+  return () => {
+    narrowSettingsQuery.removeEventListener('change', onChange)
+    shortSettingsQuery.removeEventListener('change', onChange)
+    window.removeEventListener('resize', onChange)
+  }
+}
+
+const isPhoneViewport = () =>
+  narrowSettingsQuery.matches ||
+  // 横屏手机根据屏幕短边判断，软键盘缩短平板视口时继续显示居中弹窗。
+  (shortSettingsQuery.matches && Math.min(window.screen.width, window.screen.height) < 600)
+
+export const useIsPhoneViewport = () =>
+  useSyncExternalStore(subscribeToPhoneViewport, isPhoneViewport)
 
 const preventPageScroll = (event: TouchEvent) => {
   if (event.touches.length !== 1) {
@@ -44,19 +65,17 @@ export const usePreventPageScroll = (enabled: boolean) => {
 
 /** 移动端页面跟随视觉视口，键盘弹出后顶栏和输入框仍留在可见区域。 */
 export const useMobileViewport = (enabled: boolean) => {
-  const frameRef = useRef<HTMLDivElement>(null)
-
   useLayoutEffect(() => {
-    const frame = frameRef.current
-    if (!enabled || !frame) {
+    if (!enabled) {
       return
     }
+    const rootStyle = document.documentElement.style
     const viewport = window.visualViewport
     const inputSelector = 'textarea, input:not([type="file"])'
     let animationFrame = 0
     const reset = () => {
-      frame.style.removeProperty('--app-viewport-height')
-      frame.style.removeProperty('--app-viewport-top')
+      rootStyle.removeProperty('--app-viewport-height')
+      rootStyle.removeProperty('--app-viewport-top')
     }
     const update = () => {
       // 双指缩放由浏览器处理，保持当前布局尺寸。
@@ -68,11 +87,11 @@ export const useMobileViewport = (enabled: boolean) => {
         reset()
         return
       }
-      frame.style.setProperty(
+      rootStyle.setProperty(
         '--app-viewport-height',
         `${viewport?.height ?? window.innerHeight}px`
       )
-      frame.style.setProperty('--app-viewport-top', `${viewport?.offsetTop ?? 0}px`)
+      rootStyle.setProperty('--app-viewport-top', `${viewport?.offsetTop ?? 0}px`)
     }
     const scheduleFrame = () => {
       cancelAnimationFrame(animationFrame)
@@ -106,6 +125,4 @@ export const useMobileViewport = (enabled: boolean) => {
       reset()
     }
   }, [enabled])
-
-  return frameRef
 }
